@@ -28,6 +28,14 @@ describe("signed cookies", () => {
     expect(verifyValue(`${value}.x`, "customer")).toBeNull();
     expect(verifyValue(undefined, "customer")).toBeNull();
   });
+
+  it("keeps order access and the buyer session apart", () => {
+    const order = signValue({ sub: "order-id", kind: "order", exp });
+    const customer = signValue({ sub: "a@b.test", kind: "customer", exp });
+    expect(verifyValue(order, "order")?.sub).toBe("order-id");
+    expect(verifyValue(order, "customer")).toBeNull();
+    expect(verifyValue(customer, "order")).toBeNull();
+  });
 });
 
 describe("admin password hash", () => {

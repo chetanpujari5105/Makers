@@ -1,7 +1,15 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { coupons, customers, entitlements, orderItems, orders, products } from "@/db/schema";
+import {
+  coupons,
+  customers,
+  entitlements,
+  orderItems,
+  orders,
+  productFiles,
+  products,
+} from "@/db/schema";
 import { createMagicLink } from "@/lib/auth/magic-link";
 import { sendLinkEmail } from "@/lib/email/send";
 import { formatInr } from "@/lib/money";
@@ -220,6 +228,46 @@ export async function getOrderSummary(orderId: string) {
     .where(eq(orders.id, orderId))
     .limit(1);
   return row ?? null;
+}
+
+/*
+ * Instant downloads for the browser that paid (see ORDER_COOKIE). Both checks go
+ * through THIS order's own entitlement, so the order's files are reachable but
+ * nothing else the same email owns. A refund revokes the entitlement and with it access.
+ */
+const orderAccess = (orderId: string) =>
+  and(eq(orders.id, orderId), eq(orders.status, "paid"), isNull(entitlements.revokedAt));
+
+/** Files (not previews) of a paid order, with that order's download count and limit. */
+export async function getOrderFiles(orderId: string) {
+  return getDb()
+    .select({
+      id: productFiles.id,
+      label: productFiles.label,
+      deliveryType: productFiles.deliveryType,
+      downloadCount: entitlements.downloadCount,
+      downloadLimit: entitlements.downloadLimit,
+    })
+    .from(orders)
+    .innerJoin(entitlements, eq(entitlements.orderId, orders.id))
+    .innerJoin(productFiles, eq(productFiles.productId, entitlements.productId))
+    .where(and(orderAccess(orderId), eq(productFiles.isPreview, false)))
+    .orderBy(asc(productFiles.sortOrder));
+}
+
+/** The buyer's email if `fileId` belongs to this paid order's product; otherwise null. */
+export async function orderDownloadEmail(orderId: string, fileId: string) {
+  const [row] = await getDb()
+    .select({ email: customers.email })
+    .from(orders)
+    .innerJoin(entitlements, eq(entitlements.orderId, orders.id))
+    .innerJoin(customers, eq(customers.id, entitlements.customerId))
+    .innerJoin(productFiles, eq(productFiles.productId, entitlements.productId))
+    .where(
+      and(orderAccess(orderId), eq(productFiles.id, fileId), eq(productFiles.isPreview, false)),
+    )
+    .limit(1);
+  return row?.email ?? null;
 }
 
 /**
