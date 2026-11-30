@@ -18,7 +18,7 @@ import { paymentVerifySchema } from "@/lib/validators";
  */
 export async function POST(request: Request) {
   if (!paymentsConfigured()) return jsonError(503, "Paid checkout isn’t open yet.");
-  const guard = await guardPublicPost(request, "order");
+  const guard = await guardPublicPost(request, "verify");
   if ("error" in guard) return guard.error;
 
   const parsed = paymentVerifySchema.safeParse(guard.body);

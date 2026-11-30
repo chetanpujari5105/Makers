@@ -20,4 +20,11 @@ describe("rate limit keys", () => {
     for (let i = 0; i < 4; i++) results.push(await rateLimit("magicLink", "198.51.100.9"));
     expect(results).toEqual([true, true, true, false]);
   });
+
+  it("a shared IP that used up checkouts can still confirm a payment", async () => {
+    const ip = "198.51.100.20";
+    for (let i = 0; i < 30; i++) expect(await rateLimit("order", ip)).toBe(true);
+    expect(await rateLimit("order", ip)).toBe(false);
+    expect(await rateLimit("verify", ip)).toBe(true);
+  });
 });
