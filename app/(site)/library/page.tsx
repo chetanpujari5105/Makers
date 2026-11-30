@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { CatalogueEmpty } from "@/components/catalogue/catalogue-empty";
 import { Container } from "@/components/layout/container";
+import { downloadNotices } from "@/components/library/file-downloads";
 import { LinkRequestForm } from "@/components/library/link-request-form";
 import { ProductCover } from "@/components/product/product-cover";
 import { Button } from "@/components/ui/button";
@@ -14,10 +15,7 @@ export const metadata: Metadata = { title: "My Library", robots: { index: false 
 
 const notices: Record<string, string> = {
   invalid: "That sign-in link has expired or was already used. Request a new one below.",
-  denied: "That file isn’t in your library.",
-  limit: "You’ve reached the download limit for this resource. Contact us if you need more.",
-  busy: "Too many downloads in a short time. Please wait a little and try again.",
-  unavailable: "Downloads aren’t available right now. Please try again later.",
+  ...downloadNotices,
 };
 
 export default function LibraryPage({ searchParams }: PageProps<"/library">) {

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { DownloadIcon, ExternalLinkIcon } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
+import { FileDownloads } from "@/components/library/file-downloads";
 import { Button } from "@/components/ui/button";
 import { getCustomerEmail } from "@/lib/auth/session";
 import { licenseLabel } from "@/lib/catalogue/labels";
@@ -72,29 +72,7 @@ async function StartHere({ params }: Pick<PageProps<"/library/[productSlug]">, "
             The files for this resource are being prepared. Check back soon.
           </p>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {product.files.map((file) => (
-              <li
-                key={file.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4"
-              >
-                <span className="text-base font-medium">{file.label}</span>
-                <form action={`/api/download/${file.id}`} method="post">
-                  <Button type="submit" variant="outline">
-                    {file.deliveryType === "external_link" ? (
-                      <>
-                        <ExternalLinkIcon aria-hidden="true" /> Open
-                      </>
-                    ) : (
-                      <>
-                        <DownloadIcon aria-hidden="true" /> Download
-                      </>
-                    )}
-                  </Button>
-                </form>
-              </li>
-            ))}
-          </ul>
+          <FileDownloads files={product.files} />
         )}
         <p className="text-sm text-muted-foreground">
           Downloads left: {remaining} of {product.downloadLimit}. Each download link works for one

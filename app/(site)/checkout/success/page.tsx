@@ -5,8 +5,10 @@ import { Suspense } from "react";
 import { z } from "zod";
 
 import { Container } from "@/components/layout/container";
+import { downloadNotices, FileDownloads } from "@/components/library/file-downloads";
 import { Button } from "@/components/ui/button";
-import { getOrderSummary } from "@/lib/payments/orders";
+import { getOrderAccess } from "@/lib/auth/session";
+import { getOrderFiles, getOrderSummary } from "@/lib/payments/orders";
 
 export const metadata: Metadata = {
   title: "Payment",
@@ -14,9 +16,10 @@ export const metadata: Metadata = {
 };
 
 /*
- * Shown after the server has checked the payment. It only reports the
- * order's status from the database; it grants nothing and shows no email
- * or payment details, so sharing or guessing the address reveals nothing.
+ * Shown after the server has checked the payment. It reports the order's
+ * status from the database and shows no email or payment details. Download
+ * buttons appear only in the browser that paid (its order-access cookie must
+ * match ?order=), so sharing or guessing the address reveals no files.
  */
 export default function CheckoutSuccessPage({ searchParams }: PageProps<"/checkout/success">) {
   return (
@@ -32,22 +35,45 @@ export default function CheckoutSuccessPage({ searchParams }: PageProps<"/checko
 
 async function OrderStatus({ searchParams }: Pick<PageProps<"/checkout/success">, "searchParams">) {
   await connection();
-  const id = z.uuid().safeParse((await searchParams).order);
+  const params = await searchParams;
+  const id = z.uuid().safeParse(params.order);
   const order = id.success ? await getOrderSummary(id.data) : null;
 
   if (order?.status === "paid") {
+    const files = (await getOrderAccess()) === id.data ? await getOrderFiles(id.data) : [];
+    const notice = typeof params.download === "string" ? downloadNotices[params.download] : null;
+    const left = files[0] ? Math.max(files[0].downloadLimit - files[0].downloadCount, 0) : 0;
     return (
       <>
         <h1 className="text-h1">Payment confirmed</h1>
         <p className="text-lead">
-          Thank you — <strong>{order.title}</strong> is yours. We’ve emailed your receipt with a
-          one-time link to My Library, where your files and setup steps are waiting.
+          Thank you — <strong>{order.title}</strong> is yours.{" "}
+          {files.length > 0
+            ? "Download your files below. We’ve also emailed your receipt with a link to My Library."
+            : "We’ve emailed your receipt with a one-time link to My Library, where your files and setup steps are waiting."}
         </p>
+        {notice ? (
+          <p role="alert" className="rounded-lg border border-border bg-card p-4 text-base">
+            {notice}
+          </p>
+        ) : null}
+        {files.length > 0 ? (
+          <section aria-labelledby="files-title" className="flex w-full flex-col gap-4">
+            <h2 id="files-title" className="text-h2">
+              Your files
+            </h2>
+            <FileDownloads files={files} />
+            <p className="text-sm text-muted-foreground">
+              Downloads left: {left} of {files[0]!.downloadLimit}. Keep this page open or bookmark
+              it — it works in this browser for 7 days.
+            </p>
+          </section>
+        ) : null}
         <p className="text-base text-muted-foreground">
           No email after a few minutes? Check your spam folder, or ask for a new link on the My
           Library page.
         </p>
-        <Button asChild size="lg">
+        <Button asChild size="lg" variant={files.length > 0 ? "outline" : "default"}>
           <Link href="/library">Go to My Library</Link>
         </Button>
       </>
@@ -58,8 +84,9 @@ async function OrderStatus({ searchParams }: Pick<PageProps<"/checkout/success">
       <>
         <h1 className="text-h1">Confirming your payment</h1>
         <p className="text-lead">
-          Razorpay hasn’t confirmed this payment yet. This usually takes a minute. You’ll get an
-          email as soon as it’s confirmed — you don’t need to pay again.
+          Razorpay hasn’t confirmed this payment yet. This usually takes a minute. Check again
+          shortly — your download appears here once it’s confirmed, and we’ll email you too. You
+          don’t need to pay again.
         </p>
         <Button asChild size="lg" variant="outline">
           <Link href={`/checkout/success?order=${id.data}`}>Check again</Link>

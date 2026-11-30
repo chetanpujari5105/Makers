@@ -2,11 +2,11 @@ import { hmac, requireSecret, safeEqual } from "@/lib/security/crypto";
 
 /*
  * Signed, expiring cookie values: base64url(JSON payload) + "." + HMAC.
- * Used for the buyer session and the owner (admin) session. The browser can
+ * Used for the buyer session, the owner (admin) session and order access. The browser can
  * read the payload but can't change it without breaking the signature.
  */
 
-type Payload = { sub: string; kind: "customer" | "admin"; exp: number };
+type Payload = { sub: string; kind: "customer" | "admin" | "order"; exp: number };
 
 export function signValue(payload: Payload) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");

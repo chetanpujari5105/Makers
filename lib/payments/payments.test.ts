@@ -438,6 +438,49 @@ describe.skipIf(!hasDb)("Phase 3 payments (development database, fake Razorpay)"
     );
   });
 
+  it("instant download: the paying browser gets this order's files only, until a refund", async () => {
+    const { orderDownloadEmail, getOrderFiles } = await import("@/lib/payments/orders");
+    const email = buyer("instant");
+    const { body } = await startOrder(email);
+    const result = pay(body.razorpayOrderId!);
+    // Before payment: nothing.
+    expect(await orderDownloadEmail(body.orderId!, fileId)).toBeNull();
+
+    const res = await verify(result);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("set-cookie")).toContain("makers_order=");
+    expect(await orderDownloadEmail(body.orderId!, fileId)).toBe(email);
+    expect((await getOrderFiles(body.orderId!)).map((f) => f.id)).toEqual([fileId]);
+
+    // Another product the same email owns is NOT reachable through this order.
+    await access.grantFreeEntitlement("Test Buyer", email, ids.free);
+    const [other] = await db
+      .insert(s.productFiles)
+      .values({
+        productId: ids.free,
+        label: "Other",
+        deliveryType: "file",
+        fileKey: `test/${run}-o.pdf`,
+      })
+      .returning({ id: s.productFiles.id });
+    expect(await orderDownloadEmail(body.orderId!, other!.id)).toBeNull();
+
+    // A bad signature gets no cookie.
+    const bad = await verify({ ...result, razorpay_signature: "0".repeat(64) });
+    expect(bad.status).toBe(400);
+    expect(bad.headers.get("set-cookie")).toBeNull();
+
+    // A full refund revokes the order's access.
+    rzpPayments.get(result.razorpay_payment_id)!.amount_refunded = PRICE;
+    await webhook("refund.processed", {
+      id: "rfnd_i",
+      payment_id: result.razorpay_payment_id,
+      amount: PRICE,
+    });
+    expect(await orderDownloadEmail(body.orderId!, fileId)).toBeNull();
+    expect(await getOrderFiles(body.orderId!)).toEqual([]);
+  });
+
   const salesCount = async () =>
     (
       await db

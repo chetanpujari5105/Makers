@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-import { getCustomerEmail } from "@/lib/auth/session";
+import { getCustomerEmail, getOrderAccess } from "@/lib/auth/session";
 import { authorizeDownload } from "@/lib/library/access";
+import { orderDownloadEmail } from "@/lib/payments/orders";
 import { hashIp } from "@/lib/security/crypto";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { clientIp, isSameOrigin, redirectTo } from "@/lib/security/request";
@@ -9,18 +10,28 @@ import { downloadUrl, isStorageConfigured } from "@/lib/storage/files";
 
 /*
  * POST /api/download/[fileId] — the only way to a paid or free file.
- * Signed-in customer + active entitlement + download limit, then a
+ * Signed-in customer (or the browser that paid for this file's order, see
+ * ORDER_COOKIE) + active entitlement + download limit, then a
  * 60-second signed storage link (or the private external link). POST, not GET, so link
  * previews and prefetching can't use up downloads.
  */
 export async function POST(request: Request, { params }: RouteContext<"/api/download/[fileId]">) {
   const { fileId } = await params;
-  const back = (code: string) => redirectTo(request, `/library?download=${code}`);
-  if (!isSameOrigin(request)) return back("denied");
+  if (!isSameOrigin(request) || !z.uuid().safeParse(fileId).success)
+    return redirectTo(request, "/library?download=denied");
 
-  const email = await getCustomerEmail();
+  // Order access counts only when this file belongs to that paid order; errors then go back to its page.
+  const orderId = await getOrderAccess();
+  const orderEmail = orderId ? await orderDownloadEmail(orderId, fileId) : null;
+  const back = (code: string) =>
+    redirectTo(
+      request,
+      orderEmail
+        ? `/checkout/success?order=${orderId}&download=${code}`
+        : `/library?download=${code}`,
+    );
+  const email = orderEmail ?? (await getCustomerEmail());
   if (!email) return redirectTo(request, "/library");
-  if (!z.uuid().safeParse(fileId).success) return back("denied");
   // Check storage before a download is counted.
   if (!isStorageConfigured()) return back("unavailable");
 

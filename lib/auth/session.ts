@@ -27,6 +27,25 @@ export async function endCustomerSession() {
   (await cookies()).delete(CUSTOMER_COOKIE);
 }
 
+/*
+ * Order access: set by /api/payments/verify only in the browser that completed
+ * Razorpay Checkout (its signature proves that). It unlocks that one order's
+ * files on the success page, never the rest of the email's library.
+ * shortcut: one order per browser (the latest purchase wins); fine while each
+ * checkout buys one product.
+ */
+export const ORDER_COOKIE = "makers_order";
+export const ORDER_ACCESS_SECONDS = 7 * 24 * 60 * 60;
+
+export const orderAccessValue = (orderId: string) =>
+  signValue({ sub: orderId, kind: "order", exp: Date.now() + ORDER_ACCESS_SECONDS * 1000 });
+
+export async function getOrderAccess() {
+  await connection();
+  const store = await cookies();
+  return verifyValue(store.get(ORDER_COOKIE)?.value, "order")?.sub ?? null;
+}
+
 /* Owner session for /admin. Shorter life; separate cookie. */
 export const ADMIN_COOKIE = "makers_admin";
 const ADMIN_HOURS = 8;
