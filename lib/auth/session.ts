@@ -46,6 +46,25 @@ export async function getOrderAccess() {
   return verifyValue(store.get(ORDER_COOKIE)?.value, "order")?.sub ?? null;
 }
 
+/*
+ * Free-claim access: set by /api/free-claim in the browser that filled in the
+ * form. It unlocks that one free entitlement's files, never the rest of the
+ * email's library (anyone can type any email). Separate from ORDER_COOKIE so a
+ * free claim never replaces a buyer's paid download.
+ * shortcut: one claim per browser (the latest wins); older claims stay in My Library.
+ */
+export const CLAIM_COOKIE = "makers_claim";
+export const CLAIM_ACCESS_SECONDS = 7 * 24 * 60 * 60;
+
+export const claimAccessValue = (entitlementId: string) =>
+  signValue({ sub: entitlementId, kind: "claim", exp: Date.now() + CLAIM_ACCESS_SECONDS * 1000 });
+
+export async function getClaimAccess() {
+  await connection();
+  const store = await cookies();
+  return verifyValue(store.get(CLAIM_COOKIE)?.value, "claim")?.sub ?? null;
+}
+
 /* Owner session for /admin. Shorter life; separate cookie. */
 export const ADMIN_COOKIE = "makers_admin";
 const ADMIN_HOURS = 8;

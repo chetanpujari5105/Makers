@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { CircleAlertIcon } from "lucide-react";
 
+import { FileDownloads } from "@/components/library/file-downloads";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -50,7 +51,8 @@ function loadCheckout() {
 /*
  * Buyer-details dialog: name, email, an optional (unticked) marketing box and
  * a privacy note. The server always saves the lead first.
- * - Free (no priceInr): the server grants access and emails a one-time link.
+ * - Free (no priceInr): the server grants access; Download buttons appear right
+ *   here (a cookie unlocks this product only) and a library link is emailed as a backup.
  * - Paid: the server creates the order from the database price, then Razorpay
  *   Checkout opens. After paying, the server confirms the payment before the
  *   success page; the library link arrives by email.
@@ -83,6 +85,7 @@ export function ClaimDialog({
   const [status, setStatus] = useState<"idle" | "sending" | "confirming" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState("");
+  const [files, setFiles] = useState<{ id: string; label: string; deliveryType: string }[]>([]);
   // Kept so a cancelled payment reopens the form already filled in.
   const [buyer, setBuyer] = useState({ name: "", email: "", coupon: "" });
   const errorRef = useRef<HTMLParagraphElement>(null);
@@ -117,9 +120,14 @@ export function ClaimDialog({
           website: form.get("website") || undefined,
         }),
       });
-      const data = (await response.json().catch(() => ({}))) as { message?: string };
+      const data = (await response.json().catch(() => ({}))) as {
+        message?: string;
+        files?: { id: string; label: string; deliveryType: string }[];
+        emailSent?: boolean;
+      };
       if (!response.ok) throw new Error(data.message ?? "Something went wrong. Please try again.");
-      setSentTo(email);
+      setFiles(data.files ?? []);
+      setSentTo(data.emailSent ? email : "");
       setStatus("done");
     } catch (caught) {
       setError(
@@ -223,13 +231,13 @@ export function ClaimDialog({
               {cover}
             </div>
           ) : null}
-          <DialogTitle>{status === "done" ? "Check your email" : `Get ${title}`}</DialogTitle>
+          <DialogTitle>{status === "done" ? "Your download is ready" : `Get ${title}`}</DialogTitle>
           <DialogDescription>
             {status === "done"
-              ? `We’ve sent a link to ${sentTo}. It opens your library, where the files and setup steps are waiting.`
+              ? "Save it to your device now."
               : paid
                 ? `${formatInr(priceInr)}. Pay securely with Razorpay; your library link arrives by email.${testMode ? " Test mode — no real money is taken." : ""}`
-                : "It’s free. Tell us where to send your access link."}
+                : "It’s free. Enter your email and the download starts here."}
           </DialogDescription>
         </DialogHeader>
 
@@ -239,9 +247,10 @@ export function ClaimDialog({
           </p>
         ) : status === "done" ? (
           <div role="status" className="flex flex-col gap-4">
+            {files.length ? <FileDownloads files={files} /> : null}
             <p className="text-base">
-              The link works once and expires in 15 minutes. No email? Check your spam folder, or
-              request a new link from <Link href="/library">My Library</Link>.
+              {sentTo ? `We’ve also emailed a link to ${sentTo}. ` : ""}
+              You can open it again later from <Link href="/library">My Library</Link>.
             </p>
             <DialogFooter showCloseButton />
           </div>
@@ -324,7 +333,7 @@ export function ClaimDialog({
                 loading={status === "sending"}
                 className="w-full sm:w-auto"
               >
-                {paid ? `Continue to payment · ${formatInr(priceInr)}` : "Send my access link"}
+                {paid ? `Continue to payment · ${formatInr(priceInr)}` : "Get my free download"}
               </Button>
             </DialogFooter>
           </form>
