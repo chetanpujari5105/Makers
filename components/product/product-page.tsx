@@ -421,7 +421,7 @@ function BuyBlock({
       </div>
       <p id={noteId} className="text-sm text-muted-foreground">
         {product.isFree
-          ? "Free. We’ll email you a one-time link to your library."
+          ? "Free. Enter your email and download it right away."
           : isCheckoutOpen()
             ? `Secure payment by Razorpay${isTestCheckout() ? " (test mode — no real money)" : ""}. Your library link arrives by email.`
             : "Opens soon — paid checkout is still being set up."}

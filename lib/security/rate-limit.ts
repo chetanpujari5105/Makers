@@ -11,11 +11,16 @@ import { hmac, requireSecret } from "@/lib/security/crypto";
  */
 const limits = {
   lead: { tokens: 5, window: "10 m" },
-  claim: { tokens: 5, window: "10 m" },
+  // Per IP, like `order`: a free kit shared in a reel brings many claims from one mobile-network IP.
+  claim: { tokens: 30, window: "10 m" },
   magicLink: { tokens: 3, window: "15 m" },
   download: { tokens: 30, window: "60 m" },
   adminLogin: { tokens: 5, window: "15 m" },
-  order: { tokens: 10, window: "10 m" },
+  // Per IP; Indian mobile networks put many buyers behind one IP, so not too tight.
+  order: { tokens: 30, window: "10 m" },
+  // Own bucket: a paid buyer must never be blocked by checkouts from a shared IP.
+  // The Razorpay signature already protects it; this only stops floods.
+  verify: { tokens: 120, window: "10 m" },
   review: { tokens: 5, window: "60 m" },
 } as const;
 

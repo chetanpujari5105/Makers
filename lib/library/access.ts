@@ -71,6 +71,63 @@ export async function grantFreeEntitlement(name: string, email: string, productI
   return result.rows.length > 0;
 }
 
+/** The active free entitlement this email holds for this product (new or repeat claim). */
+export async function freeEntitlementId(email: string, productId: string) {
+  const [row] = await getDb()
+    .select({ id: entitlements.id })
+    .from(entitlements)
+    .innerJoin(customers, eq(customers.id, entitlements.customerId))
+    .where(
+      and(
+        eq(customers.email, email),
+        eq(entitlements.productId, productId),
+        isNull(entitlements.revokedAt),
+      ),
+    )
+    .limit(1);
+  return row?.id ?? null;
+}
+
+/**
+ * Email behind a free-claim cookie, only when `fileId` is a (non-preview) file
+ * of that entitlement's product and the product is still free and published.
+ */
+export async function claimDownloadEmail(entitlementId: string, fileId: string) {
+  const [row] = await getDb()
+    .select({ email: customers.email })
+    .from(entitlements)
+    .innerJoin(customers, eq(customers.id, entitlements.customerId))
+    .innerJoin(products, eq(products.id, entitlements.productId))
+    .innerJoin(productFiles, eq(productFiles.productId, entitlements.productId))
+    .where(
+      and(
+        eq(entitlements.id, entitlementId),
+        isNull(entitlements.revokedAt),
+        eq(products.isFree, true),
+        eq(products.status, "published"),
+        eq(productFiles.id, fileId),
+        eq(productFiles.isPreview, false),
+      ),
+    )
+    .limit(1);
+  return row?.email ?? null;
+}
+
+/** A product's downloadable files (not previews), in display order. No keys or links. */
+export function listProductFiles(productId: string) {
+  return getDb()
+    .select({
+      id: productFiles.id,
+      label: productFiles.label,
+      deliveryType: productFiles.deliveryType,
+      fileName: productFiles.fileName,
+      sizeBytes: productFiles.sizeBytes,
+    })
+    .from(productFiles)
+    .where(and(eq(productFiles.productId, productId), eq(productFiles.isPreview, false)))
+    .orderBy(asc(productFiles.sortOrder));
+}
+
 /** Products the signed-in customer can open, newest first. */
 export async function listLibrary(email: string) {
   return getDb()
@@ -117,17 +174,7 @@ export async function getLibraryProduct(email: string, slug: string) {
     .limit(1);
   if (!row) return null;
 
-  const files = await db
-    .select({
-      id: productFiles.id,
-      label: productFiles.label,
-      deliveryType: productFiles.deliveryType,
-      fileName: productFiles.fileName,
-      sizeBytes: productFiles.sizeBytes,
-    })
-    .from(productFiles)
-    .where(and(eq(productFiles.productId, row.productId), eq(productFiles.isPreview, false)))
-    .orderBy(asc(productFiles.sortOrder));
+  const files = await listProductFiles(row.productId);
 
   const updates = await db
     .select({

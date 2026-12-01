@@ -1,6 +1,16 @@
+import { NextResponse } from "next/server";
+
+import { CLAIM_ACCESS_SECONDS, CLAIM_COOKIE, claimAccessValue } from "@/lib/auth/session";
+import { cookieOptions } from "@/lib/auth/signed-cookie";
 import { createMagicLink } from "@/lib/auth/magic-link";
 import { sendLinkEmail } from "@/lib/email/send";
-import { findPublishedProduct, grantFreeEntitlement, saveLead } from "@/lib/library/access";
+import {
+  findPublishedProduct,
+  freeEntitlementId,
+  grantFreeEntitlement,
+  listProductFiles,
+  saveLead,
+} from "@/lib/library/access";
 import { hashIp } from "@/lib/security/crypto";
 import { guardPublicPost, jsonError } from "@/lib/security/request";
 import { buyerFormSchema } from "@/lib/validators";
@@ -9,8 +19,12 @@ import { buyerFormSchema } from "@/lib/validators";
  * POST /api/free-claim — for published FREE products only.
  * 1. Save the lead (kept even if a later step fails).
  * 2. Find/create the customer and grant one entitlement (idempotent).
- * 3. Email a one-time link to My Library. The browser never receives access
- *    directly, so typing someone else's email can't open their library.
+ * 3. Reply with this product's file list and a claim cookie (CLAIM_COOKIE) that
+ *    unlocks THIS free product's files only, so the dialog can offer Download
+ *    right away. The browser is not signed in to the email's library, so typing
+ *    someone else's email can't open their other products.
+ * 4. Email a one-time My Library link as a backup; a failed email is logged,
+ *    not shown as an error, because the download is already available.
  */
 export async function POST(request: Request) {
   const guard = await guardPublicPost(request, "claim");
@@ -20,7 +34,7 @@ export async function POST(request: Request) {
   if (!parsed.success)
     return jsonError(400, parsed.error.issues[0]?.message ?? "Please check the form.");
   const input = parsed.data;
-  if (input.website) return Response.json({ ok: true });
+  if (input.website) return Response.json({ ok: true, files: [], emailSent: false });
 
   const product = await findPublishedProduct(input.productSlug);
   if (!product) return jsonError(404, "This resource isn’t available.");
@@ -35,7 +49,10 @@ export async function POST(request: Request) {
     ipHash: hashIp(guard.ip),
   });
   await grantFreeEntitlement(input.name, input.email, product.id);
+  const entitlementId = await freeEntitlementId(input.email, product.id);
+  if (!entitlementId) return jsonError(500, "Something went wrong. Please try again.");
 
+  let emailSent = true;
   try {
     const link = await createMagicLink(input.email, `/library/${product.slug}`);
     await sendLinkEmail({
@@ -49,10 +66,19 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("free-claim email failed", error);
-    return jsonError(
-      502,
-      "Your resource is saved, but we couldn’t send the email. Please use “Email me a link” on the My Library page.",
-    );
+    emailSent = false;
   }
-  return Response.json({ ok: true });
+
+  const files = (await listProductFiles(product.id)).map(({ id, label, deliveryType }) => ({
+    id,
+    label,
+    deliveryType,
+  }));
+  const response = NextResponse.json({ ok: true, files, emailSent });
+  response.cookies.set(
+    CLAIM_COOKIE,
+    claimAccessValue(entitlementId),
+    cookieOptions(CLAIM_ACCESS_SECONDS),
+  );
+  return response;
 }

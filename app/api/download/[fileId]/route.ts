@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { getCustomerEmail, getOrderAccess } from "@/lib/auth/session";
-import { authorizeDownload } from "@/lib/library/access";
+import { getClaimAccess, getCustomerEmail, getOrderAccess } from "@/lib/auth/session";
+import { authorizeDownload, claimDownloadEmail } from "@/lib/library/access";
 import { orderDownloadEmail } from "@/lib/payments/orders";
 import { hashIp } from "@/lib/security/crypto";
 import { rateLimit } from "@/lib/security/rate-limit";
@@ -11,7 +11,7 @@ import { downloadUrl, isStorageConfigured } from "@/lib/storage/files";
 /*
  * POST /api/download/[fileId] — the only way to a paid or free file.
  * Signed-in customer (or the browser that paid for this file's order, see
- * ORDER_COOKIE) + active entitlement + download limit, then a
+ * ORDER_COOKIE, or that claimed this free product, see CLAIM_COOKIE) + active entitlement + download limit, then a
  * 60-second signed storage link (or the private external link). POST, not GET, so link
  * previews and prefetching can't use up downloads.
  */
@@ -30,7 +30,10 @@ export async function POST(request: Request, { params }: RouteContext<"/api/down
         ? `/checkout/success?order=${orderId}&download=${code}`
         : `/library?download=${code}`,
     );
-  const email = orderEmail ?? (await getCustomerEmail());
+  // A free claim counts only for files of that one free product; its errors go to My Library.
+  const claimId = orderEmail ? null : await getClaimAccess();
+  const claimEmail = claimId ? await claimDownloadEmail(claimId, fileId) : null;
+  const email = orderEmail ?? claimEmail ?? (await getCustomerEmail());
   if (!email) return redirectTo(request, "/library");
   // Check storage before a download is counted.
   if (!isStorageConfigured()) return back("unavailable");

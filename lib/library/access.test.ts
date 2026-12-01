@@ -152,6 +152,37 @@ describe.skipIf(!hasDb)("Phase 2 access (development database)", () => {
     expect(leadRows.every((l) => l.marketingOptIn === false && l.consentAt === null)).toBe(true);
   });
 
+  it("instant free download: the claiming browser gets this free product's files only", async () => {
+    const email = `${run}-instant@example.test`;
+    const res = await claim.POST(claimRequest({ productSlug: slugs.free, name: "Meera", email }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("set-cookie")).toContain("makers_claim=");
+    const body = (await res.json()) as { files: Record<string, unknown>[] };
+    expect(body.files.map((f) => f.id)).toEqual([fileIds.file, fileIds.link]);
+    // Never the storage key or the private link.
+    expect(JSON.stringify(body)).not.toMatch(/fileKey|externalUrl|example\.test\/private|test\//);
+
+    const entitlementId = (await access.freeEntitlementId(email, ids.free))!;
+    expect(await access.claimDownloadEmail(entitlementId, fileIds.file)).toBe(email);
+    // Same email owns a paid product too: not reachable through the free claim.
+    await db.insert(s.entitlements).values({
+      customerId: (
+        await db
+          .select({ id: s.customers.id })
+          .from(s.customers)
+          .where(eq(s.customers.email, email))
+      )[0]!.id,
+      productId: ids.paid,
+    });
+    expect(await access.claimDownloadEmail(entitlementId, fileIds.paidFile)).toBeNull();
+    // Revoked access stops working.
+    await db
+      .update(s.entitlements)
+      .set({ revokedAt: new Date() })
+      .where(eq(s.entitlements.id, entitlementId));
+    expect(await access.claimDownloadEmail(entitlementId, fileIds.file)).toBeNull();
+  });
+
   it("stores consent only when the box was ticked", async () => {
     const email = `${run}-optin@example.test`;
     await claim.POST(
