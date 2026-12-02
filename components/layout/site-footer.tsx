@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ConsentSettings } from "@/components/consent/consent-banner";
 import { Container } from "@/components/layout/container";
 import { brand, footerNav } from "@/lib/brand";
 
@@ -59,6 +60,7 @@ function SiteFooter() {
           </a>
           .
         </p>
+        <ConsentSettings />
         {brand.socialLinks.length > 0 ? (
           <ul className="flex gap-4">
             {brand.socialLinks.map((link) => (
