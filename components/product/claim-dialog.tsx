@@ -20,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { brand } from "@/lib/brand";
+import { MARKETING_CONSENT_TEXT } from "@/lib/marketing/consent";
 import { formatInr } from "@/lib/money";
 
 type RazorpayResponse = {
@@ -109,6 +110,8 @@ export function ClaimDialog({
     setError(null);
     try {
       if (paid) return await startPayment(form, email);
+      // Which Reel sent them: read at submit time (no extra JavaScript or cookies); the server validates.
+      const query = new URLSearchParams(window.location.search);
       const response = await fetch("/api/free-claim", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -118,6 +121,9 @@ export function ClaimDialog({
           email,
           marketingOptIn: form.get("marketing") === "on" ? true : undefined,
           website: form.get("website") || undefined,
+          utmSource: query.get("utm_source") ?? undefined,
+          utmMedium: query.get("utm_medium") ?? undefined,
+          utmCampaign: query.get("utm_campaign") ?? undefined,
         }),
       });
       const data = (await response.json().catch(() => ({}))) as {
@@ -308,10 +314,15 @@ export function ClaimDialog({
             <div className="flex items-start gap-3">
               <Checkbox id={`${id}-optin`} name="marketing" className="mt-0.5" />
               <Label htmlFor={`${id}-optin`} className="leading-snug font-normal">
-                Send me occasional emails about new resources (optional)
+                {paid
+                  ? "Send me occasional emails about new resources (optional)"
+                  : MARKETING_CONSENT_TEXT}
               </Label>
             </div>
             <p className="text-sm text-muted-foreground">
+              {paid
+                ? ""
+                : "The box above is optional: leave it empty and you still get your download. "}
               We use your email to send your access link and receipts. See our{" "}
               <Link href="/privacy">privacy policy</Link>.
             </p>

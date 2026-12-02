@@ -199,6 +199,10 @@ export const leads = pgTable(
     marketingOptIn: boolean("marketing_opt_in").notNull().default(false),
     consentAt: timestamp("consent_at", { withTimezone: true }),
     ipHash: text("ip_hash"),
+    // Which Reel/link sent the visitor (validated slugs only; see lib/growth/utm.ts).
+    utmSource: varchar("utm_source", { length: 64 }),
+    utmMedium: varchar("utm_medium", { length: 64 }),
+    utmCampaign: varchar("utm_campaign", { length: 64 }),
     createdAt: timestamps.createdAt,
   },
   (t) => [
@@ -206,6 +210,23 @@ export const leads = pgTable(
     check("leads_email_normalised_check", sql`${t.email} = lower(btrim(${t.email}))`),
     check("leads_consent_check", sql`not ${t.marketingOptIn} or ${t.consentAt} is not null`),
   ],
+);
+
+/**
+ * The marketing email list: one row per address that ticked the optional box.
+ * Separate from leads/customers, so transactional mail never reads it.
+ * Subscribed = unsubscribed_at is null. Ticking again after unsubscribing re-subscribes.
+ */
+export const emailSubscriptions = pgTable(
+  "email_subscriptions",
+  {
+    email: text("email").primaryKey(),
+    consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
+    /** The exact wording shown next to the box when consent was given. */
+    consentText: text("consent_text").notNull(),
+    unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+  },
+  (t) => [check("email_subscriptions_email_check", sql`${t.email} = lower(btrim(${t.email}))`)],
 );
 
 export const customers = pgTable(

@@ -152,6 +152,9 @@ export async function listLeads(options: { optedInOnly?: boolean; limit?: number
       source: leads.source,
       optIn: leads.marketingOptIn,
       consentAt: leads.consentAt,
+      utmSource: leads.utmSource,
+      utmMedium: leads.utmMedium,
+      utmCampaign: leads.utmCampaign,
       createdAt: leads.createdAt,
       product: products.title,
     })
@@ -160,6 +163,22 @@ export async function listLeads(options: { optedInOnly?: boolean; limit?: number
     .where(options.optedInOnly ? eq(leads.marketingOptIn, true) : undefined)
     .orderBy(desc(leads.createdAt))
     .limit(options.limit ?? 5000);
+}
+
+/** Free-kit claims per Reel/link tag, most first (leads without tags are grouped as "no tag"). */
+export async function claimsByCampaign() {
+  return getDb()
+    .select({
+      source: leads.utmSource,
+      medium: leads.utmMedium,
+      campaign: leads.utmCampaign,
+      claims: count(),
+    })
+    .from(leads)
+    .where(eq(leads.source, "free_download"))
+    .groupBy(leads.utmSource, leads.utmMedium, leads.utmCampaign)
+    .orderBy(desc(count()))
+    .limit(50);
 }
 
 /**
@@ -182,9 +201,23 @@ export async function leadsCsv() {
     "source",
     "marketing_opt_in",
     "consent_at",
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
   ];
   const lines = rows.map((r) =>
-    [r.createdAt, r.name, r.email, r.product, r.source, r.optIn ? "yes" : "no", r.consentAt]
+    [
+      r.createdAt,
+      r.name,
+      r.email,
+      r.product,
+      r.source,
+      r.optIn ? "yes" : "no",
+      r.consentAt,
+      r.utmSource,
+      r.utmMedium,
+      r.utmCampaign,
+    ]
       .map(csvCell)
       .join(","),
   );

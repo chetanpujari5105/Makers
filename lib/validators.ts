@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { goals, type GoalSlug } from "@/lib/brand";
+import { utmSchema } from "@/lib/growth/utm";
 
 /*
  * Zod schemas for external input (CLAUDE.md §4: validate query strings,
@@ -39,6 +40,9 @@ export const buyerFormSchema = z.object({
   marketingOptIn: z.literal(true).optional().catch(undefined),
   website: z.string().max(200).optional(),
 });
+
+/** Free claim: the buyer form plus optional Reel tags. Kept off the paid-order schema on purpose. */
+export const freeClaimSchema = buyerFormSchema.extend(utmSchema.shape);
 
 export const magicLinkRequestSchema = z.object({
   email: emailSchema,

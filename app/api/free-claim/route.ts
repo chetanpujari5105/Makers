@@ -13,7 +13,8 @@ import {
 } from "@/lib/library/access";
 import { hashIp } from "@/lib/security/crypto";
 import { guardPublicPost, jsonError } from "@/lib/security/request";
-import { buyerFormSchema } from "@/lib/validators";
+import { freeClaimSchema } from "@/lib/validators";
+import { subscribe } from "@/lib/marketing/subscriptions";
 
 /*
  * POST /api/free-claim — for published FREE products only.
@@ -23,14 +24,15 @@ import { buyerFormSchema } from "@/lib/validators";
  *    unlocks THIS free product's files only, so the dialog can offer Download
  *    right away. The browser is not signed in to the email's library, so typing
  *    someone else's email can't open their other products.
- * 4. Email a one-time My Library link as a backup; a failed email is logged,
+ * 4. If the optional box was ticked, join the marketing list (lib/marketing).
+ * 5. Email a one-time My Library link as a backup; a failed email is logged,
  *    not shown as an error, because the download is already available.
  */
 export async function POST(request: Request) {
   const guard = await guardPublicPost(request, "claim");
   if ("error" in guard) return guard.error;
 
-  const parsed = buyerFormSchema.safeParse(guard.body);
+  const parsed = freeClaimSchema.safeParse(guard.body);
   if (!parsed.success)
     return jsonError(400, parsed.error.issues[0]?.message ?? "Please check the form.");
   const input = parsed.data;
@@ -47,7 +49,12 @@ export async function POST(request: Request) {
     source: "free_download",
     marketingOptIn: input.marketingOptIn === true,
     ipHash: hashIp(guard.ip),
+    utmSource: input.utmSource,
+    utmMedium: input.utmMedium,
+    utmCampaign: input.utmCampaign,
   });
+  // The optional list tick: stored with the exact wording and time (separate from receipts/links).
+  if (input.marketingOptIn === true) await subscribe(input.email);
   await grantFreeEntitlement(input.name, input.email, product.id);
   const entitlementId = await freeEntitlementId(input.email, product.id);
   if (!entitlementId) return jsonError(500, "Something went wrong. Please try again.");

@@ -11,6 +11,7 @@ import {
   productUpdates,
 } from "@/db/schema";
 import { productContentSchema } from "@/lib/catalogue/content-schema";
+import type { Utm } from "@/lib/growth/utm";
 
 /*
  * Server-only access rules for leads, free claims, My Library and downloads.
@@ -26,7 +27,7 @@ type LeadInput = {
   source: "product_page" | "free_download";
   marketingOptIn: boolean;
   ipHash: string | null;
-};
+} & Utm;
 
 export async function saveLead(lead: LeadInput) {
   await getDb()

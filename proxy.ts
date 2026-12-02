@@ -29,4 +29,4 @@ async function productExists(slug: string) {
   }
 }
 
-export const config = { matcher: ["/category/:slug", "/products/:slug"] };
+export const config = { matcher: ["/category/:slug", "/products/:slug", "/get/:slug"] };
