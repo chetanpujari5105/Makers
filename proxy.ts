@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { getGuide } from "@/content/guides";
 import { isPublishedSlug } from "@/lib/catalogue/queries";
 import { goalSlugSchema, productSlugSchema } from "@/lib/validators";
 
@@ -12,7 +13,11 @@ import { goalSlugSchema, productSlugSchema } from "@/lib/validators";
 export async function proxy(request: NextRequest) {
   const [, section, slug = ""] = request.nextUrl.pathname.split("/");
   const exists =
-    section === "category" ? goalSlugSchema.safeParse(slug).success : await productExists(slug);
+    section === "category"
+      ? goalSlugSchema.safeParse(slug).success
+      : section === "guides"
+        ? getGuide(slug) !== null
+        : await productExists(slug);
   if (exists) return NextResponse.next();
   return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
 }
@@ -29,4 +34,6 @@ async function productExists(slug: string) {
   }
 }
 
-export const config = { matcher: ["/category/:slug", "/products/:slug", "/get/:slug"] };
+export const config = {
+  matcher: ["/category/:slug", "/products/:slug", "/get/:slug", "/guides/:slug"],
+};

@@ -32,7 +32,7 @@ export default async function FromInstagramPage() {
   const latest = newest.filter((p) => !p.isSample).slice(0, 6);
 
   return (
-    <Container className="flex flex-col gap-12 py-10 sm:py-16">
+    <Container className="flex min-h-[80svh] flex-col gap-12 py-10 sm:py-16">
       <header className="flex max-w-2xl flex-col gap-3">
         <h1 className="text-h1">Welcome from Instagram</h1>
         <p className="text-lead text-muted-foreground">

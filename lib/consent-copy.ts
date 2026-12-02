@@ -8,7 +8,7 @@ export const draftWording = true;
 
 export const consentCopy = {
   essential: {
-    text: "We use only essential cookies, to keep you signed in to My Library. No advertising cookies.",
+    text: "Only essential cookies, to keep you signed in. No advertising cookies.",
     ok: "OK",
   },
   ads: {

@@ -22,16 +22,16 @@ export function ConsentBanner() {
     <section
       role="region"
       aria-label="Cookies"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-2xl flex-col gap-3 rounded-lg border border-border bg-card p-4 shadow-raised sm:flex-row sm:items-center"
+      className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-2xl items-center gap-3 rounded-lg border border-border bg-card p-3 shadow-raised sm:p-4"
     >
-      <p className="flex-1 text-base">
+      <p className="flex-1 text-base leading-snug">
         {ads ? consentCopy.ads.text : consentCopy.essential.text}{" "}
-        <Link href="/privacy">Privacy</Link>
+        <Link href="/privacy">Privacy policy</Link>.
         {draftWording ? (
           <span className="ml-2 text-sm text-warning">Draft: owner/lawyer review required.</span>
         ) : null}
       </p>
-      <div className="flex gap-3">
+      <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:gap-3">
         {ads ? (
           <>
             <Button variant="outline" onClick={() => setConsent("rejected")}>
