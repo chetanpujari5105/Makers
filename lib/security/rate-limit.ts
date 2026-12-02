@@ -21,6 +21,7 @@ const limits = {
   // Own bucket: a paid buyer must never be blocked by checkouts from a shared IP.
   // The Razorpay signature already protects it; this only stops floods.
   verify: { tokens: 120, window: "10 m" },
+  unsubscribe: { tokens: 20, window: "10 m" },
   review: { tokens: 5, window: "60 m" },
 } as const;
 

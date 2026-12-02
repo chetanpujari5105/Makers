@@ -19,7 +19,9 @@
     "db:seed": "tsx --env-file-if-exists=.env.local db/seed.ts",
     "db:publish": "tsx --env-file-if-exists=.env.local db/publish.ts",
     "db:check-target": "tsx --env-file-if-exists=.env.local db/check-target.ts",
-    "admin:hash": "tsx scripts/admin-hash.ts"
+    "admin:hash": "tsx scripts/admin-hash.ts",
+    "data:erase": "npm run db:check-target && tsx --env-file-if-exists=.env.local scripts/erase-person.ts",
+    "marketing:dry-run": "tsx --env-file-if-exists=.env.local scripts/marketing-dry-run.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1170.0",
