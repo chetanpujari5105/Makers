@@ -55,6 +55,8 @@ export type DataItem = {
   processors: readonly string[];
   purpose: string;
   retention: string;
+  /** New text not yet reviewed by the owner/lawyer: shown under a "Draft" marker, and the page stays noindex. */
+  draft?: boolean;
 };
 
 const untilDeleted = "Kept until deleted (no automatic deletion yet; owner to decide a period).";
@@ -150,4 +152,37 @@ export const dataItems: readonly DataItem[] = [
     purpose: "To show approved reviews on product pages (without your name or email).",
     retention: untilDeleted,
   },
+  {
+    data: "Which Reel or link sent you (campaign tags)",
+    when: "You open a kit link that has tags such as utm_source, utm_medium or utm_campaign and claim a free kit.",
+    storedIn: "Database table: leads",
+    processors: ["Neon"],
+    purpose:
+      "To see which Instagram posts bring people to free kits. Only short lowercase labels are kept; nothing else from the link.",
+    retention: untilDeleted,
+    draft: true,
+  },
+  {
+    data: "Marketing list entry (email, time and the exact wording you agreed to, unsubscribe time)",
+    when: "Only if you tick “Send me new free kits and updates” when claiming a free kit.",
+    storedIn: "Database table: email_subscriptions",
+    processors: ["Neon", "Resend"],
+    purpose: "To email you new free kits and updates, and to remember if you unsubscribed.",
+    retention:
+      "Until you unsubscribe or ask for deletion. An unsubscribe is remembered so you are not emailed again.",
+    draft: true,
+  },
+  {
+    data: "Your choice about ads and cookies",
+    when: "You press a button on the cookie notice.",
+    storedIn: "Your browser only (local storage, not a cookie)",
+    processors: [],
+    purpose:
+      "To not ask you again, and to show ads only if you said yes (when ads are switched on).",
+    retention: "Until you clear your browser data or change the choice.",
+    draft: true,
+  },
 ];
+
+/** True while any data item awaits owner/lawyer review (the privacy page then stays noindex). */
+export const hasDraftPrivacyText = dataItems.some((item) => item.draft);

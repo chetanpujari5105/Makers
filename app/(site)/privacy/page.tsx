@@ -3,9 +3,32 @@ import Link from "next/link";
 
 import { BusinessDetails, GrievanceOfficer, LegalPage } from "@/components/legal/legal-page";
 import { brand } from "@/lib/brand";
-import { dataItems, processors } from "@/lib/legal/data-map";
+import { adsEnabled } from "@/lib/ads";
+import { dataItems, hasDraftPrivacyText, processors } from "@/lib/legal/data-map";
 
-export const metadata: Metadata = { title: "Privacy" };
+// New items (campaign tags, marketing list, ad choice) are drafts: while any exists, the page is noindex.
+export const metadata: Metadata = {
+  title: "Privacy",
+  robots: hasDraftPrivacyText ? { index: false, follow: true } : undefined,
+};
+
+function DataCard({ item }: { item: (typeof dataItems)[number] }) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <h3 className="font-medium">{item.data}</h3>
+      <dl className="mt-2 grid gap-x-4 gap-y-1 text-base sm:grid-cols-[9rem_1fr]">
+        <dt className="text-muted-foreground">When</dt>
+        <dd>{item.when}</dd>
+        <dt className="text-muted-foreground">Why</dt>
+        <dd>{item.purpose}</dd>
+        <dt className="text-muted-foreground">Kept</dt>
+        <dd>{item.retention}</dd>
+        <dt className="text-muted-foreground">Handled by</dt>
+        <dd>{item.processors.length > 0 ? item.processors.join(", ") : "Only your browser"}</dd>
+      </dl>
+    </div>
+  );
+}
 
 /* The lists below come from lib/legal/data-map.ts, the same source as docs/DATA_MAP.md. */
 export default function PrivacyPage() {
@@ -26,25 +49,42 @@ export default function PrivacyPage() {
           you around the web.
         </p>
         <div className="flex flex-col gap-4">
-          {dataItems.map((item) => (
-            <div key={item.data} className="rounded-lg border border-border bg-card p-4">
-              <h3 className="font-medium">{item.data}</h3>
-              <dl className="mt-2 grid gap-x-4 gap-y-1 text-base sm:grid-cols-[9rem_1fr]">
-                <dt className="text-muted-foreground">When</dt>
-                <dd>{item.when}</dd>
-                <dt className="text-muted-foreground">Why</dt>
-                <dd>{item.purpose}</dd>
-                <dt className="text-muted-foreground">Kept</dt>
-                <dd>{item.retention}</dd>
-                <dt className="text-muted-foreground">Handled by</dt>
-                <dd>
-                  {item.processors.length > 0 ? item.processors.join(", ") : "Only your browser"}
-                </dd>
-              </dl>
-            </div>
-          ))}
+          {dataItems
+            .filter((item) => !item.draft)
+            .map((item) => (
+              <DataCard key={item.data} item={item} />
+            ))}
         </div>
       </section>
+      {hasDraftPrivacyText ? (
+        <section>
+          <h2>Draft additions</h2>
+          <p
+            role="note"
+            className="rounded-lg border border-warning/40 bg-warning-soft px-4 py-3 text-base text-warning"
+          >
+            <strong>Draft: owner/lawyer review required.</strong> The items below are new and have
+            not been reviewed yet.
+          </p>
+          <div className="flex flex-col gap-4">
+            {dataItems
+              .filter((item) => item.draft)
+              .map((item) => (
+                <DataCard key={item.data} item={item} />
+              ))}
+          </div>
+          {adsEnabled() ? (
+            <p>
+              <strong>Ads:</strong> on guide pages, and only if you accept on the cookie notice,
+              Google AdSense may show ads and set its own cookies to choose and measure them. This
+              replaces “no advertising cookies” above for those pages. Free kits never need ads.
+            </p>
+          ) : null}
+          <p>
+            To remove your data, see <Link href="/data-deletion">Delete my data</Link>.
+          </p>
+        </section>
+      ) : null}
       <section>
         <h2>Services that handle data for us</h2>
         <ul>

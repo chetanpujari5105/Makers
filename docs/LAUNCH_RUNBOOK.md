@@ -45,3 +45,10 @@ Today (2026-11-19) the store already sells on `https://makers-alpha.vercel.app`:
 - **Bad code deploy:** **[Claude]** Vercel → Deployments → previous Production deployment → **Instant Rollback**.
 - **Domain problems:** the old address `https://makers-alpha.vercel.app` keeps working; set `NEXT_PUBLIC_SITE_URL` back to it and redeploy. Keep the Razorpay website + webhook on the old address until the new one works.
 - **Someone paid but has no access:** Admin → Orders → find the order; if Razorpay shows it captured but the order isn't paid, check Razorpay → Webhooks → deliveries; "Resend receipt" in Admin sends the library link again.
+
+## 5. Ads and email list (growth branch) — owner only unless marked
+
+17. **[Owner]** Before merging `growth-ads-ready`: run the migration on Neon `main` (`db/migrations/0002_growth_utm_email_list.sql`, additive). Until then, free claims on Production/Preview fail.
+18. **[Owner]** Email list, real sending: verify the domain in Resend, set `EMAIL_FROM` to an address on it, set `RESEND_API_KEY`, then `MARKETING_EMAILS_ENABLED=true` in Vercel Production. Test `npm run marketing:dry-run` first. Do not set it earlier.
+19. **[Owner]** Lawyer reviews the draft privacy items, cookie wording, consent wording and unsubscribe/deletion pages; then **[Claude]** removes the draft flags (privacy page becomes indexable again).
+20. **[Owner]** Ads: follow `docs/ADSENSE_READINESS.md` (domain, content, AdSense account, env variables). Leave `NEXT_PUBLIC_ADS_ENABLED` unset until approved.
