@@ -315,6 +315,6 @@ All test data was removed from the development database afterwards, and the dele
 
 - Funnel: `/r/<slug>` → `/get/<kit>` (lean claim page) and `/from-instagram`; UTM stored on `leads`; admin Leads shows claims per campaign. Playbook: `docs/GROWTH_PLAYBOOK.md`.
 - Email list: `email_subscriptions` (consent time + wording), `/unsubscribe`, `/api/unsubscribe`, `lib/marketing/*`, `npm run marketing:dry-run` (log only), `npm run data:erase -- email`, `/data-deletion`.
-- Ads (OFF): `lib/ads.ts`, `components/ads/*`, `components/consent/*`, `app/ads.txt`, guides in `content/guides` + `app/(site)/guides`. Readiness: `docs/ADSENSE_READINESS.md`; costs: `docs/COSTS_AND_EXPECTATIONS.md`.
+- Ads (OFF): `lib/ads.ts`, `components/ads/*`, `components/consent/*`, `public/ads.txt`, guides in `content/guides` + `app/(site)/guides`. Readiness: `docs/ADSENSE_READINESS.md`; costs: `docs/COSTS_AND_EXPECTATIONS.md`.
 - Env additions: see `.env.example` ("Growth").
 - Local DB tests on this network need public DNS (see CLAUDE.md note).

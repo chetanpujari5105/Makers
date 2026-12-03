@@ -28,8 +28,3 @@ export function adsEnabled(
 export function isAdRoute(pathname: string) {
   return /^\/guides\/[a-z0-9-]+$/.test(pathname);
 }
-
-/** ads.txt line AdSense asks for; null (→ 404) until the owner sets a valid ID. */
-export function adsTxt(id = adPublisherId()) {
-  return id ? `google.com, ${id}, DIRECT, f08c47fec0942fa0\n` : null;
-}

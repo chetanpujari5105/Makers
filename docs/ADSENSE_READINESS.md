@@ -8,7 +8,7 @@
 - On needs **both** `NEXT_PUBLIC_ADS_ENABLED=true` and `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID=pub-…` (your real ID from AdSense; never invent one) and, per slot, `NEXT_PUBLIC_ADSENSE_SLOT_GUIDE` (digits from AdSense).
 - Manual `AdSlot` only (fixed height, loads when scrolled near, only after "Accept ads"). No Auto ads.
 - Allowed only on single guide pages (`/guides/<slug>`). A test fails if `AdSlot` is used anywhere else (checkout, success, library, downloads, free-claim pages, login, admin, legal, 404/errors). The component also checks the route itself.
-- `/ads.txt` is served from the publisher ID (404 until set).
+- `/ads.txt` is the static file `public/ads.txt` with the owner's publisher ID (live on `main` since 2026-12-03).
 - Never ask or reward anyone to view or click ads (also in `CLAUDE.md`).
 
 ## Google's requirements (official pages)
@@ -38,6 +38,6 @@
 2. Publish 15+ original guides (flip `draft` to `false` in `content/guides/index.ts` only after you read each one; add them to the sitemap — ask Claude).
 3. Get the lawyer to approve the privacy draft, cookie wording and the ads sentence; set `draftWording = false` in `lib/consent-copy.ts` and `draft` off in `lib/legal/data-map.ts`.
 4. Create the AdSense account and add the site (login/2FA: you). Keep **Auto ads OFF** in the account.
-5. In Vercel (Production): set `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID`, `NEXT_PUBLIC_ADSENSE_SLOT_GUIDE`, then `NEXT_PUBLIC_ADS_ENABLED=true`, redeploy. Check `/ads.txt`.
+5. In Vercel (Production): set `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID`, `NEXT_PUBLIC_ADSENSE_SLOT_GUIDE`, then `NEXT_PUBLIC_ADS_ENABLED=true`, redeploy.
 6. Wait for AdSense review (can take days to weeks). Don't change the site's ads wording meanwhile.
 7. If rejected, read the reason in AdSense, fix content, re-apply.

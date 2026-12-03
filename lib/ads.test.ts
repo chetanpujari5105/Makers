@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-import { adPublisherId, adsEnabled, adsTxt, isAdRoute } from "./ads";
+import { adsEnabled, isAdRoute } from "./ads";
 
 const id = "pub-1234567890123456";
 
@@ -15,12 +15,6 @@ describe("ads switch", () => {
 
   it("is ON only with the flag and a valid ID", () => {
     expect(adsEnabled("true", id)).toBe(true);
-  });
-
-  it("builds ads.txt only from a valid ID", () => {
-    expect(adsTxt(adPublisherId(id))).toBe(`google.com, ${id}, DIRECT, f08c47fec0942fa0\n`);
-    expect(adsTxt(adPublisherId("nonsense"))).toBeNull();
-    expect(adsTxt(adPublisherId(undefined))).toBeNull();
   });
 });
 
