@@ -35,6 +35,8 @@ export const metadata: Metadata = {
   description: brand.description,
   applicationName: brand.name,
   openGraph: { type: "website", siteName: brand.name },
+  // AdSense site-ownership check only: a plain tag, loads no ad script and sets no cookie.
+  other: { "google-adsense-account": "ca-pub-3106205516159793" },
 };
 
 export const viewport: Viewport = {
