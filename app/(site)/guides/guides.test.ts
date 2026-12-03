@@ -8,4 +8,11 @@ describe("guides", () => {
       expect(guide.updated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
+
+  it("have unique slugs, and unique section ids within each guide (table-of-contents anchors)", () => {
+    expect(new Set(guides.map((g) => g.slug)).size).toBe(guides.length);
+    for (const guide of guides) {
+      expect(new Set(guide.sections.map((s) => s.id)).size, guide.slug).toBe(guide.sections.length);
+    }
+  });
 });
