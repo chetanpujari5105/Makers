@@ -45,7 +45,7 @@ async function OrderStatus({ searchParams }: Pick<PageProps<"/checkout/success">
     const left = files[0] ? Math.max(files[0].downloadLimit - files[0].downloadCount, 0) : 0;
     return (
       <>
-        <h1 className="text-h1">Payment confirmed</h1>
+        <h1 className="text-h1">{order.amount === 0 ? "Coupon applied" : "Payment confirmed"}</h1>
         <p className="text-lead">
           Thank you — <strong>{order.title}</strong> is yours.{" "}
           {files.length > 0

@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/admin/action-form";
 import { SelectField, TextField } from "@/components/admin/fields";
 import { Badge } from "@/components/ui/badge";
 import { listCoupons } from "@/lib/admin/coupons";
+import { listAdminProducts } from "@/lib/admin/products";
 import { when } from "@/lib/admin/format";
 import { requireAdminPage } from "@/lib/admin/guard";
 import { formatInr } from "@/lib/money";
@@ -19,13 +20,16 @@ export default function CouponsPage() {
 
 async function Coupons() {
   await requireAdminPage();
-  const rows = await listCoupons();
+  const [rows, products] = await Promise.all([listCoupons(), listAdminProducts()]);
+  const paid = products.filter((p) => !p.isFree && p.productType !== "bundle");
   return (
     <div className="flex flex-col gap-10">
       <h1 className="text-h1">Coupons</h1>
       <p className="text-base text-muted-foreground">
-        Coupons work on every paid product. A use is counted only when a payment is confirmed. A
-        coupon can never bring a price below ₹1, and free products don’t need one.
+        A coupon works on every paid product, or on one product you pick. A use is counted only when
+        a payment is confirmed. A store-wide coupon can never bring a price below ₹1. A coupon for
+        one product can make it free (100%): the buyer skips payment and gets the files straight
+        away, so keep that code private and set a maximum number of uses.
       </p>
 
       <section aria-labelledby="list-title" className="flex flex-col gap-4">
@@ -52,7 +56,7 @@ async function Coupons() {
                     {c.discountType === "percent"
                       ? `${c.percentOff}% off`
                       : `${formatInr(c.amountOff ?? 0)} off`}{" "}
-                    · used {c.usedCount}
+                    · {c.productTitle ?? "all paid products"} · used {c.usedCount}
                     {c.maxUses ? ` of ${c.maxUses}` : ""} ·{" "}
                     {c.expiresAt ? `ends ${when(c.expiresAt)} India time` : "no end date"}
                   </span>
@@ -99,10 +103,19 @@ async function Coupons() {
           <TextField
             name="value"
             label="Discount"
-            hint="A percentage (1–90) or whole rupees"
+            hint="A percentage (1–90, or up to 100 for one product) or whole rupees"
             type="number"
             min={1}
             required
+          />
+          <SelectField
+            name="productId"
+            label="Works on"
+            defaultValue=""
+            options={[
+              { value: "", label: "All paid products" },
+              ...paid.map((p) => ({ value: p.id, label: `${p.title} (${p.status})` })),
+            ]}
           />
           <TextField name="maxUses" label="Maximum uses (optional)" type="number" min={1} />
           <TextField name="expires" label="Last day it works (optional)" type="date" />
