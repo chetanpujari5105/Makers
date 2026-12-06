@@ -25,6 +25,8 @@ export type Coupon = {
   amountOff: number | null;
   currency: string | null;
   maxUses: number | null;
+  /** Set: this product only. Only such a coupon may make a product free. */
+  productId: string | null;
   usedCount: number;
   /** Checkouts with this coupon opened in the last hour and not yet paid: held uses. */
   heldCount?: number;
@@ -37,9 +39,12 @@ export const MIN_CHARGE_PAISE = 100;
 
 export function priceAfterCoupon(
   price: number,
+  productId: string,
   coupon: Coupon,
   now = new Date(),
 ): { ok: true; amount: number } | { ok: false; message: string } {
+  if (coupon.productId && coupon.productId !== productId)
+    return { ok: false, message: "That coupon code isn’t for this resource." };
   if (!coupon.active) return { ok: false, message: "This coupon isn’t active." };
   if (coupon.expiresAt && coupon.expiresAt <= now)
     return { ok: false, message: "This coupon has expired." };
@@ -54,6 +59,8 @@ export function priceAfterCoupon(
       return { ok: false, message: "This coupon can’t be used with rupee prices." };
     amount = price - (coupon.amountOff ?? 0);
   }
+  // A coupon for one product may make it free: that order never goes to Razorpay.
+  if (coupon.productId && amount <= 0) return { ok: true, amount: 0 };
   if (amount < MIN_CHARGE_PAISE)
     return {
       ok: false,
@@ -71,6 +78,7 @@ export async function findCoupon(code: string): Promise<Coupon | null> {
       amountOff: coupons.amountOff,
       currency: coupons.currency,
       maxUses: coupons.maxUses,
+      productId: coupons.productId,
       usedCount: coupons.usedCount,
       heldCount: sql<number>`(select count(*)::int from ${orders} o
         where o.coupon_id = ${coupons}.id and o.status in ('created', 'failed')

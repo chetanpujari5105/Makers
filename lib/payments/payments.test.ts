@@ -522,6 +522,61 @@ describe.skipIf(!hasDb)("Phase 3 payments (development database, fake Razorpay)"
     expect(second.body.message).toMatch(/used up/);
   });
 
+  it("a 100% coupon for one product: no Razorpay, instant access, and the limit holds in a rush", async () => {
+    const { getOrderFiles } = await import("@/lib/payments/orders");
+    const code = `${run.toUpperCase()}-FREE`;
+    await db
+      .insert(s.coupons)
+      .values({ code, discountType: "percent", percentOff: 100, maxUses: 2, productId: ids.paid });
+    const calls = orderCalls;
+    const sales = await salesCount();
+
+    const email = buyer("free-1");
+    const { res, body } = await startOrder(email, { couponCode: code });
+    expect(res.status).toBe(200);
+    expect(body.free).toBe(true);
+    expect(res.headers.get("set-cookie")).toContain("makers_order=");
+    expect(orderCalls).toBe(calls); // Razorpay never asked
+    expect(await orderRow(body.orderId!)).toMatchObject({
+      amount: 0,
+      status: "paid",
+      provider: "coupon",
+      razorpayOrderId: null,
+    });
+    expect(await entitlementCount(email)).toBe(1);
+    expect((await getOrderFiles(body.orderId!)).map((f) => f.id)).toEqual([fileId]);
+    expect(await usedCount(code)).toBe(1);
+    expect(await salesCount()).toBe(sales); // a giveaway isn't a sale
+
+    // The same email again is refused and spends no use.
+    expect((await startOrder(email, { couponCode: code })).res.status).toBe(409);
+    expect(await usedCount(code)).toBe(1);
+
+    // Three people at once for the last use: exactly one gets it.
+    const rush = await Promise.all(
+      ["a", "b", "c"].map((n) => startOrder(buyer(`free-rush-${n}`), { couponCode: code })),
+    );
+    expect(rush.filter((r) => r.res.status === 200)).toHaveLength(1);
+    expect(rush.filter((r) => r.res.status === 400)).toHaveLength(2);
+    expect(await usedCount(code)).toBe(2);
+    const granted = await Promise.all(
+      ["a", "b", "c"].map((n) => entitlementCount(buyer(`free-rush-${n}`))),
+    );
+    expect(granted.reduce((a, b) => a + b, 0)).toBe(1);
+    expect(orderCalls).toBe(calls);
+  });
+
+  it("a coupon for another product is refused", async () => {
+    const code = `${run.toUpperCase()}-OTHER`;
+    await db
+      .insert(s.coupons)
+      .values({ code, discountType: "percent", percentOff: 100, productId: ids.free });
+    const { res, body } = await startOrder(buyer("other-product"), { couponCode: code });
+    expect(res.status).toBe(400);
+    expect(body.message).toMatch(/isn’t for this resource/);
+    expect(await usedCount(code)).toBe(0);
+  });
+
   it("an open, unpaid checkout holds a single-use coupon", async () => {
     const code = `${run.toUpperCase()}-ONCE`;
     await db

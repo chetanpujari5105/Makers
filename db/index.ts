@@ -25,3 +25,9 @@ export function getDb() {
 export function hasDatabaseUrl() {
   return Boolean(process.env.DATABASE_URL);
 }
+
+/** A unique index refused the write (Postgres 23505), directly or wrapped by Drizzle. */
+export function isUniqueViolation(error: unknown) {
+  const e = error as { code?: string; cause?: { code?: string } };
+  return e?.code === "23505" || e?.cause?.code === "23505";
+}

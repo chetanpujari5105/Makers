@@ -140,9 +140,14 @@ const couponSchema = z
       // The end of that day in India.
       .transform((v) => (v ? new Date(`${v}T23:59:59+05:30`) : null))
       .refine((d) => d === null || !Number.isNaN(d.getTime()), "That date doesn’t exist."),
+    productId: z
+      .union([z.literal(""), id])
+      .optional()
+      .transform((v) => v || null),
   })
-  .refine((c) => c.discountType === "fixed" || c.value <= 90, {
-    message: "A percentage coupon can take off at most 90%.",
+  // Only a coupon for one product may make it free (100%); a store-wide one stops at 90%.
+  .refine((c) => c.discountType === "fixed" || c.value <= (c.productId ? 100 : 90), {
+    message: "A percentage coupon can take off at most 90%, or 100% when it’s for one product.",
   })
   .refine((c) => c.discountType === "percent" || c.value <= 100000, {
     message: "A rupee coupon can take off at most ₹1,00,000.",
@@ -158,6 +163,7 @@ export async function createCouponAction(form: FormData): Promise<ActionResult> 
       code: input.data.code,
       type: input.data.discountType,
       value: input.data.value,
+      productId: input.data.productId,
     });
     return { ok: true, message: `Coupon ${input.data.code} created.` };
   });
