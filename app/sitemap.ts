@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { publishedGuides } from "@/content/guides";
 import { goals } from "@/lib/brand";
 import { getPublishedSlugs } from "@/lib/catalogue/catalogue";
 import { siteUrl } from "@/lib/site-url";
@@ -24,5 +25,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...products
       .filter((p) => !p.isSample) // sample pages are noindex until replaced
       .map((p) => ({ url: `${base}/products/${p.slug}`, lastModified: p.updatedAt })),
+    // Owner-approved guides only (draft: false in content/guides/index.ts).
+    ...(publishedGuides.length > 0 ? [{ url: `${base}/guides` }] : []),
+    ...publishedGuides.map((g) => ({ url: `${base}/guides/${g.slug}`, lastModified: g.updated })),
   ];
 }

@@ -169,7 +169,7 @@ async function StartHere({ params }: Pick<PageProps<"/library/[productSlug]">, "
         </p>
         <p className="text-base">
           {content?.support ?? "Stuck? "}
-          <Link href="/help">Get help</Link>.
+          <Link href="/contact">Get help</Link>.
         </p>
       </section>
     </>

@@ -353,7 +353,7 @@ export function ProductPage({
               </div>
               <p className="text-foreground/85">
                 {content.support ?? "Stuck or something not working?"}{" "}
-                <Link href="/help">Visit the help centre</Link>.
+                <Link href="/contact">Contact us</Link>.
               </p>
             </Section>
 

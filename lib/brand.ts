@@ -9,6 +9,8 @@
  * than show a made-up value. Never invent a domain, email or address.
  */
 
+import { publishedGuides } from "@/content/guides";
+
 export type GoalSlug = "create" | "learn" | "work-smarter" | "build-make";
 
 export type Goal = {
@@ -113,7 +115,7 @@ export const primaryNav: readonly NavLink[] = [
 export const mobileSecondaryNav: readonly NavLink[] = [
   { label: "Explore everything", href: "/explore" },
   { label: "Free resources", href: "/free" },
-  { label: "Help centre", href: "/help" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const libraryLink: NavLink = { label: "My Library", href: "/library" };
@@ -124,15 +126,14 @@ export const footerNav: readonly { heading: string; links: readonly NavLink[] }[
     links: [
       { label: "Explore", href: "/explore" },
       { label: "Free resources", href: "/free" },
-      { label: "Bundles", href: "/bundles" },
-      { label: "Find the right resource", href: "/find" },
+      // Shown once the owner approves a guide. Bundles and Find stay unlinked until built (AdSense: no "being built" pages).
+      ...(publishedGuides.length > 0 ? [{ label: "Guides", href: "/guides" }] : []),
     ],
   },
   {
     heading: "Help",
     links: [
       { label: "My Library", href: "/library" },
-      { label: "Help centre", href: "/help" },
       { label: "Contact", href: "/contact" },
       { label: "About", href: "/about" },
       { label: "Grievance officer", href: "/contact#grievance" },
