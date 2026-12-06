@@ -1,6 +1,6 @@
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
-import { getDb, isUniqueViolation } from "@/db";
+import { getDb } from "@/db";
 import {
   coupons,
   customers,
@@ -183,54 +183,6 @@ export async function fulfilPaidOrder(payment: {
   return (result.rows[0] as { id: string; granted: number } | undefined) ?? null;
 }
 
-/**
- * A coupon that makes one product free: no Razorpay. One statement counts the
- * use, records a ₹0 paid order and grants access. The coupon UPDATE is the gate:
- * its WHERE re-checks the limit under the row lock, so simultaneous redemptions
- * can't pass "max uses". If anything else refuses (same email or idempotency key
- * at the same moment), the whole statement rolls back and no use is spent.
- * Not a sale, so sales_count is left alone.
- */
-export async function redeemFreeCoupon(input: {
-  name: string;
-  email: string;
-  productId: string;
-  listPrice: number;
-  couponId: string;
-  idempotencyKey: string;
-}): Promise<{ ok: true; orderId: string } | { ok: false; reason: "used_up" | "duplicate" }> {
-  try {
-    const result = await getDb().execute(sql`
-      with u as (
-        update ${coupons} set used_count = used_count + 1, updated_at = now()
-        where id = ${input.couponId} and product_id = ${input.productId} and active
-          and (expires_at is null or expires_at > now())
-          and (max_uses is null or used_count < max_uses)
-        returning id
-      ), c as (
-        insert into ${customers} (name, email) select ${input.name}, ${input.email} from u
-        on conflict (email) do update set updated_at = now()
-        returning id
-      ), o as (
-        insert into ${orders} (customer_id, amount, currency, status, provider, coupon_id, idempotency_key, paid_at)
-        select c.id, 0, 'INR', 'paid', 'coupon', ${input.couponId}, ${input.idempotencyKey}, now() from c
-        returning id, customer_id
-      ), i as (
-        insert into ${orderItems} (order_id, product_id, unit_amount, currency)
-        select o.id, ${input.productId}, ${input.listPrice}, 'INR' from o
-      ), g as (
-        insert into ${entitlements} (customer_id, product_id, order_id)
-        select o.customer_id, ${input.productId}, o.id from o
-      )
-      select id from o`);
-    const id = (result.rows[0] as { id: string } | undefined)?.id;
-    return id ? { ok: true, orderId: id } : { ok: false, reason: "used_up" };
-  } catch (error) {
-    if (isUniqueViolation(error)) return { ok: false, reason: "duplicate" };
-    throw error;
-  }
-}
-
 /** A failed attempt; a later successful attempt on the same order still counts. */
 export async function markOrderFailed(providerOrderId: string) {
   await getDb()
@@ -269,7 +221,7 @@ export async function refundOrder(paymentId: string) {
 /** What the success page may show for an order id: no email or payment details. */
 export async function getOrderSummary(orderId: string) {
   const [row] = await getDb()
-    .select({ status: orders.status, amount: orders.amount, title: products.title })
+    .select({ status: orders.status, title: products.title })
     .from(orders)
     .innerJoin(orderItems, eq(orderItems.orderId, orders.id))
     .innerJoin(products, eq(products.id, orderItems.productId))
@@ -344,7 +296,7 @@ export async function sendReceipt(orderId: string): Promise<boolean> {
       to: row.email,
       subject: `Your receipt: ${row.title}`,
       heading: `Thank you — ${row.title} is yours`,
-      intro: `${row.amount === 0 ? "Your coupon made this free" : `We received your payment of ${formatInr(row.amount)}`} (order ${orderId.slice(0, 8)}). Use the button below to open your library and start with the setup steps.`,
+      intro: `We received your payment of ${formatInr(row.amount)} (order ${orderId.slice(0, 8)}). Use the button below to open your library and start with the setup steps.`,
       linkLabel: "Open my library",
       link,
     });

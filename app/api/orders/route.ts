@@ -1,14 +1,8 @@
-import { NextResponse } from "next/server";
-
-import { cookieOptions } from "@/lib/auth/signed-cookie";
-import { ORDER_ACCESS_SECONDS, ORDER_COOKIE, orderAccessValue } from "@/lib/auth/session";
 import { saveLead } from "@/lib/library/access";
 import {
   createLocalOrder,
   findPurchasableProduct,
   ownsProduct,
-  redeemFreeCoupon,
-  sendReceipt,
   setProviderOrderId,
 } from "@/lib/payments/orders";
 import { couponCodeSchema, findCoupon, priceAfterCoupon } from "@/lib/payments/coupons";
@@ -24,8 +18,6 @@ import { orderRequestSchema } from "@/lib/validators";
  *    An optional coupon code is checked here and can only lower that price.
  * 3. Create (or reuse, for a double submit) the local order, then the Razorpay order.
  * Returns only what Checkout needs: the public key ID and Razorpay order ID.
- * A coupon for this product that makes it free skips Razorpay: access is granted
- * here and the browser gets the same order-access cookie as after a payment.
  */
 export async function POST(request: Request) {
   if (!isCheckoutOpen()) return jsonError(503, "Paid checkout isn’t open yet.");
@@ -63,34 +55,10 @@ export async function POST(request: Request) {
     const code = couponCodeSchema.safeParse(input.couponCode);
     const coupon = code.success ? await findCoupon(code.data) : null;
     if (!coupon) return jsonError(400, "That coupon code isn’t valid.");
-    const priced = priceAfterCoupon(product.priceInr, product.id, coupon);
+    const priced = priceAfterCoupon(product.priceInr, coupon);
     if (!priced.ok) return jsonError(400, priced.message);
     amount = priced.amount;
     couponId = coupon.id;
-  }
-
-  if (amount === 0 && couponId) {
-    const redeemed = await redeemFreeCoupon({
-      name: input.name,
-      email: input.email,
-      productId: product.id,
-      listPrice: product.priceInr,
-      couponId,
-      idempotencyKey: input.idempotencyKey,
-    });
-    if (!redeemed.ok) {
-      return redeemed.reason === "used_up"
-        ? jsonError(400, "This coupon has been used up.")
-        : jsonError(409, "This email already has this resource. Open My Library to download it.");
-    }
-    await sendReceipt(redeemed.orderId);
-    const response = NextResponse.json({ ok: true, free: true, orderId: redeemed.orderId });
-    response.cookies.set(
-      ORDER_COOKIE,
-      orderAccessValue(redeemed.orderId),
-      cookieOptions(ORDER_ACCESS_SECONDS),
-    );
-    return response;
   }
 
   const order = await createLocalOrder({

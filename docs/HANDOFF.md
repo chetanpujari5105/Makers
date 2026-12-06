@@ -310,18 +310,3 @@ Goal: buying the domain is the last step. Nothing here touches payments, auth, t
 All test data was removed from the development database afterwards, and the deleted sample was restored with `npm run db:seed`.
 
 **Razorpay test-mode tips:** use a real-looking email domain (it rejects `@example.test`) and mobile `9000090000`; it refuses `9999999999` and `9876543210`.
-
-## 18. Free coupons for one product (branch `free-coupon`, not merged)
-
-Owner's request (2026-12-06): one code that gives the Job Search & Interview Kit free to 5 people only.
-
-- A coupon can now be tied to **one product** (`coupons.product_id`, admin "Works on"). Only such a coupon may reach 100% or make the price ₹0. Store-wide coupons behave as before: at most 90%, never below ₹1.
-- A ₹0 checkout never goes to Razorpay. `/api/orders` calls `redeemFreeCoupon` (`lib/payments/orders.ts`): one SQL statement counts the use, records a **₹0 paid order** (provider `coupon`) and grants access. The coupon UPDATE is the gate, so simultaneous redemptions can't pass the limit (tested: 3 at once for 1 use left → exactly 1). The same email twice → 409, no use spent. Not counted as a sale.
-- The browser gets the same `makers_order` cookie as after a payment and lands on `/checkout/success` ("Coupon applied") with Download buttons. The receipt email says "Your coupon made this free".
-- Migration `0002_free_coupons` (adds `coupons.product_id`; `orders_amount_check` allows 0 only with a coupon). Applied to Neon `development` 2026-12-06. **Before merging: owner-approved `npm run db:migrate` against production Neon `main`** (the new code reads the column, so coupon checkout and the admin coupons page break if code ships first; the change is additive, so migrating first is safe for the current code).
-- **How to migrate production:** copy both connection strings of Neon branch `main` (Neon console → Branches → main → Connect: pooled and direct), then in the project folder run
-  `DATABASE_URL='<main pooled>' DATABASE_URL_UNPOOLED='<main direct>' npm run db:migrate`
-  (shell variables win over `.env.local`). It must print `Database target: Neon endpoint ep-silent-fog-azl3md5w`; if it shows any other endpoint, stop (Ctrl+C). If `*.neon.tech` won't resolve, set the Mac's DNS to 1.1.1.1 first (see project state).
-- ⚠ **Growth branch migration clash:** `growth-ads-ready` also has a `0002` (`0002_growth_utm_email_list`) with an **older** timestamp. Drizzle skips a migration older than the newest one applied, so after this ships, growth's migration must be renumbered to `0003` with a newer `when` in `_journal.json` (regenerate it) before its production migrate. On Neon `development` both are already applied.
-
-**Owner steps after merge:** Admin → Coupons → New coupon: an unguessable code (10+ characters; anyone with it gets the kit free), Percentage off, 100, Works on "Job Search & Interview Kit", Maximum uses 5. To test on production without spending one of the 5, make a separate 1-use code for your own email first, then turn it off.

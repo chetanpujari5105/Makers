@@ -230,8 +230,6 @@ export const coupons = pgTable(
     amountOff: integer("amount_off"),
     currency: varchar("currency", { length: 3 }),
     maxUses: integer("max_uses"),
-    /** Set: the coupon works on this product only, and may make it free. Restrict, so deleting the product can't turn it store-wide. */
-    productId: uuid("product_id").references(() => products.id, { onDelete: "restrict" }),
     usedCount: integer("used_count").notNull().default(0),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     active: boolean("active").notNull().default(true),
@@ -273,11 +271,7 @@ export const orders = pgTable(
   },
   (t) => [
     index("orders_customer_created_idx").on(t.customerId, t.createdAt),
-    // ₹0 only for a free-coupon redemption, which never goes to Razorpay.
-    check(
-      "orders_amount_check",
-      sql`${t.amount} > 0 or (${t.amount} = 0 and ${t.couponId} is not null)`,
-    ),
+    check("orders_amount_check", sql`${t.amount} > 0`),
     check("orders_currency_check", sql`${t.currency} in ('INR', 'USD')`),
     check("orders_paid_at_check", sql`${t.status} <> 'paid' or ${t.paidAt} is not null`),
   ],

@@ -1,6 +1,6 @@
 import { asc, count, desc, eq } from "drizzle-orm";
 
-import { getDb, isUniqueViolation } from "@/db";
+import { getDb } from "@/db";
 import { categories, entitlements, orderItems, productFiles, products } from "@/db/schema";
 import { goals, type GoalSlug } from "@/lib/brand";
 import { publishProblems } from "@/lib/catalogue/publish-check";
@@ -103,6 +103,11 @@ async function categoryIdFor(goalSlug: GoalSlug) {
 
 const problemsFor = (values: ProductValues, deliveryCount: number) =>
   publishProblems({ ...values, contentJson: values.contentJson, deliveryCount });
+
+function isUniqueViolation(error: unknown) {
+  const e = error as { code?: string; cause?: { code?: string } };
+  return e?.code === "23505" || e?.cause?.code === "23505";
+}
 
 /**
  * Creates or updates a product. Drafts may be incomplete. A published

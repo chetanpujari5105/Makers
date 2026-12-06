@@ -165,14 +165,8 @@ export function ClaimDialog({
       orderId?: string;
       keyId?: string;
       razorpayOrderId?: string;
-      free?: boolean;
     };
     if (!response.ok) throw new Error(order.message ?? "Something went wrong. Please try again.");
-    // A coupon made it free: access is already granted, no payment needed.
-    if (order.free) {
-      router.push(`/checkout/success?order=${order.orderId}`);
-      return;
-    }
     await loadCheckout();
     // Close this dialog first: its focus trap would block Razorpay's window.
     setOpen(false);

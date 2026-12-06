@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { coupons, products } from "@/db/schema";
+import { coupons } from "@/db/schema";
 
 /* Owner-only coupon reads and writes. Callers must have checked the owner first. */
 
@@ -17,10 +17,8 @@ export async function listCoupons() {
       usedCount: coupons.usedCount,
       expiresAt: coupons.expiresAt,
       active: coupons.active,
-      productTitle: products.title,
     })
     .from(coupons)
-    .leftJoin(products, eq(products.id, coupons.productId))
     .orderBy(desc(coupons.createdAt));
 }
 
@@ -30,7 +28,6 @@ export async function createCoupon(input: {
   value: number;
   maxUses: number | null;
   expiresAt: Date | null;
-  productId: string | null;
 }) {
   const [row] = await getDb()
     .insert(coupons)
@@ -43,7 +40,6 @@ export async function createCoupon(input: {
       currency: input.discountType === "fixed" ? "INR" : null,
       maxUses: input.maxUses,
       expiresAt: input.expiresAt,
-      productId: input.productId,
     })
     .onConflictDoNothing({ target: coupons.code })
     .returning({ id: coupons.id });
