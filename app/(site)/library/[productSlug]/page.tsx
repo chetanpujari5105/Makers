@@ -164,12 +164,12 @@ async function StartHere({ params }: Pick<PageProps<"/library/[productSlug]">, "
           License and help
         </h2>
         <p className="text-base">
-          {licenseLabel[product.licenseType]}. {product.licenseText ?? ""}{" "}
-          <Link href="/license">Read the full license</Link>.
+          {/* Full licence page unlinked until the owner finishes /license. */}
+          {licenseLabel[product.licenseType]}. {product.licenseText ?? ""}
         </p>
         <p className="text-base">
           {content?.support ?? "Stuck? "}
-          <Link href="/help">Get help</Link>.
+          <Link href="/contact">Get help</Link>.
         </p>
       </section>
     </>

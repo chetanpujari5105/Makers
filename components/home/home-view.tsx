@@ -210,7 +210,7 @@ export function HomeView({
                 Not sure where to start?
               </h2>
               <p className="text-lead text-background/85">
-                Answer three quick questions and we’ll suggest a resource that fits.
+                See every kit in one place and filter by what you want to do.
               </p>
             </div>
             <div className="flex items-center gap-8">
@@ -221,8 +221,8 @@ export function HomeView({
                 className="hidden sm:block"
               />
               <Button asChild size="lg" variant="secondary">
-                <Link href="/find">
-                  Find the right resource
+                <Link href="/explore">
+                  Browse all resources
                   <ArrowRightIcon aria-hidden="true" />
                 </Link>
               </Button>
