@@ -20,17 +20,20 @@ function OwnerField({ value, label }: { value: string | null; label: string }) {
 function LegalPage({
   title,
   intro,
+  draft = false,
   children,
 }: {
   title: string;
   intro?: ReactNode;
+  /** Forces the draft banner for a page written after the 2026-11-19 review. */
+  draft?: boolean;
   children: ReactNode;
 }) {
   return (
     <Container size="prose" className="flex flex-col gap-8 py-section">
       <header className="flex flex-col gap-4">
         <h1 className="text-h1">{title}</h1>
-        {legal.policiesReviewedOn ? (
+        {legal.policiesReviewedOn && !draft ? (
           <p className="text-base text-muted-foreground">
             Last reviewed: {legal.policiesReviewedOn}.
           </p>
@@ -41,7 +44,7 @@ function LegalPage({
           >
             <strong>Draft: owner/lawyer review required.</strong> This page is a starting point, not
             legal advice, and hasn’t been checked by a lawyer. Last reviewed:{" "}
-            <OwnerField value={legal.policiesReviewedOn} label="review date" />.
+            <OwnerField value={draft ? null : legal.policiesReviewedOn} label="review date" />.
           </p>
         )}
         {intro ? <div className="text-lead text-muted-foreground">{intro}</div> : null}
