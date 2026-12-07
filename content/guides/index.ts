@@ -65,7 +65,7 @@ export const guides: readonly Guide[] = [
       "A simple present, past and future structure for a 60 to 90 second answer, with a worked example and the mistakes that make interviewers stop listening.",
     author: "Chetan Pujari",
     updated: "2026-12-03",
-    draft: true,
+    draft: false,
     sections: [
       {
         id: "why-they-ask",
@@ -142,7 +142,7 @@ export const guides: readonly Guide[] = [
       "Turn your real experiences into clear, short stories for questions like “Tell me about a time you…”, with a worked example and a way to prepare six stories that cover most questions.",
     author: "Chetan Pujari",
     updated: "2026-12-03",
-    draft: true,
+    draft: false,
     sections: [
       {
         id: "what-they-are",
@@ -221,7 +221,7 @@ export const guides: readonly Guide[] = [
       "What to put on a fresher’s resume, in what order, how to write bullet points that show what you did, and the formatting that hiring software can read.",
     author: "Chetan Pujari",
     updated: "2026-12-03",
-    draft: true,
+    draft: false,
     sections: [
       {
         id: "one-page",
@@ -297,7 +297,7 @@ export const guides: readonly Guide[] = [
       "When to send a thank-you note, what to write, how long to wait before following up, and short examples you can adapt.",
     author: "Chetan Pujari",
     updated: "2026-12-03",
-    draft: true,
+    draft: false,
     sections: [
       {
         id: "why",
@@ -370,7 +370,7 @@ export const guides: readonly Guide[] = [
       "A repeatable routine for finding the best moments in a recording, cropping them to 9:16, and adding the opening and captions that make a short clip worth watching.",
     author: "Chetan Pujari",
     updated: "2026-12-03",
-    draft: true,
+    draft: false,
     sections: [
       {
         id: "record",
@@ -457,7 +457,7 @@ export const guides: readonly Guide[] = [
       "Seven kinds of opening line for Reels and Shorts, how to make the picture, the text and your voice agree, and a simple way to test which opening works for your audience.",
     author: "Chetan Pujari",
     updated: "2026-12-03",
-    draft: true,
+    draft: false,
     sections: [
       {
         id: "what-it-does",
@@ -533,7 +533,7 @@ export const guides: readonly Guide[] = [
       "Date-first file names, a three-level folder limit and one weekly habit that end the hunt for “final_v2_REAL.pdf”.",
     author: "Chetan Pujari",
     updated: "2026-12-03",
-    draft: true,
+    draft: false,
     sections: [
       {
         id: "problem",

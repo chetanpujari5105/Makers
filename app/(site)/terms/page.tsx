@@ -25,9 +25,9 @@ export default function TermsPage() {
         <h2>2. What you get</h2>
         <p>
           A kit is a digital product: files or links you download or open. Buying or claiming a kit
-          gives you a licence to use it as described on its product page and on the{" "}
-          <Link href="/license">licence page</Link>. You don’t buy the copyright, and you may not
-          resell, share or publish the files as they are.
+          gives you a licence to use it as described on its product page and on the licence page.
+          You don’t buy the copyright, and you may not resell, share or publish the files as they
+          are.
         </p>
       </section>
       <section>

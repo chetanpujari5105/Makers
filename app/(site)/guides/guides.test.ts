@@ -1,7 +1,15 @@
 import { getGuide, guides, publishedGuides, visibleGuides } from "@/content/guides";
 
 // The owner approves guides by name. Add a slug here in the same change that sets its `draft: false`.
-const ownerApproved: string[] = [];
+const ownerApproved: string[] = [
+  "tell-me-about-yourself",
+  "star-method-interview-answers",
+  "one-page-resume-for-freshers",
+  "follow-up-after-interview",
+  "clip-gameplay-for-reels",
+  "write-a-reel-hook",
+  "name-files-and-folders",
+];
 
 describe("guides", () => {
   afterEach(() => {

@@ -146,7 +146,6 @@ export const footerNav: readonly { heading: string; links: readonly NavLink[] }[
       { label: "Refunds and delivery", href: "/refund-policy" },
       { label: "Terms", href: "/terms" },
       { label: "Privacy", href: "/privacy" },
-      { label: "License", href: "/license" },
     ],
   },
 ];
