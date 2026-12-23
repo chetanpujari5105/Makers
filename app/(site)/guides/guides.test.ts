@@ -5,6 +5,7 @@ import { getGuide, guides, publishedGuides, visibleGuides } from "@/content/guid
 
 // The owner approves guides by name. Add a slug here in the same change that sets its `draft: false`.
 const ownerApproved: string[] = [
+  "animated-gmail-profile-picture",
   "tell-me-about-yourself",
   "star-method-interview-answers",
   "one-page-resume-for-freshers",

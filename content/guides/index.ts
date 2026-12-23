@@ -39,7 +39,7 @@ export const guides: readonly Guide[] = [
       "Turn your logo or initials into a short looping GIF with ChatGPT or free tools, set it as your Google Account photo, and check that it plays.",
     author: "Chetan Pujari",
     updated: "2026-12-23",
-    draft: true,
+    draft: false,
     sections: [
       {
         id: "what-it-is",
@@ -109,8 +109,8 @@ export const guides: readonly Guide[] = [
         id: "my-versions",
         heading: "What went wrong in my first versions",
         paragraphs: [
-          "My first result was not the one I kept. The early versions had no logo in them at all. When I asked for the logo and more animation, I got several new options, but the name sat to the side of the flower. In a round picture that leaves the text small and off balance.",
-          "The fix was to describe the layout, not only the movement. I asked for the flower in the centre, and picked the version where the flower builds up and the name settles in.",
+          "My first result was not the one I kept. The first versions had no real animation. When I asked again I got more options, but the text sat to the side of the flower, and I didn’t like it there.",
+          "So I asked for the flower in the centre, and picked the version where the flower builds up and the name settles in. When you ask for a change, describe the layout as well as the movement.",
           "So if your first GIF is close but not right, don’t start again. Say what to keep, then name the one thing to change.",
         ],
         figures: [
@@ -595,7 +595,7 @@ export const guides: readonly Guide[] = [
     summary:
       "A repeatable routine for finding the best moments in a recording, cropping them to 9:16, and adding the opening and captions that make a short clip worth watching.",
     author: "Chetan Pujari",
-    updated: "2026-12-03",
+    updated: "2026-12-23",
     draft: false,
     sections: [
       {
@@ -632,6 +632,41 @@ export const guides: readonly Guide[] = [
           "Reels, Shorts and similar feeds are vertical, with a shape of 9 by 16, usually exported at 1080 by 1920 pixels. Your recording is horizontal, so you need to decide which part of the picture to keep.",
           "There are three common layouts. A centre crop keeps the middle third of the screen at full height; it is simple and works when the action is in the middle. A split layout puts the gameplay in the top half and a zoomed-in detail, or your face camera, in the bottom half. A blurred-background layout shows the whole horizontal video in the middle with a blurred, enlarged copy filling the space above and below; it keeps everything visible but makes the action small on a phone.",
           "Whichever you choose, keep the important action and any text away from the very bottom and the right-hand edge of the frame, because the app places its buttons, captions and your username there.",
+        ],
+      },
+      {
+        id: "crop-example",
+        heading: "The same moment in three layouts",
+        paragraphs: [
+          "The wide picture is a screenshot from Saltwater Circuit, a browser game I built with AI coding tools. It is a still picture, not a finished clip, but the choice is the same: a patrol car is chasing the yellow car, and you have to decide what to lose.",
+          "Here is what each layout does to it, from left to right in the second picture. The centre crop is easy to fix: both cars fit if you slide the crop to the right instead of using the exact middle.",
+        ],
+        bullets: [
+          "Centre crop: the yellow car is large and clear, but the edge cuts through the patrol car. The map and the speed are gone.",
+          "Split: the top half shows both cars, and the bottom half zooms in on the yellow one. The map and the speed are gone here too.",
+          "Blurred background: nothing is cut off, but the cars are small, and the speed and the radio message are hard to read on a phone.",
+        ],
+        figures: [
+          {
+            src: "/images/guides/clip-wide.webp",
+            alt: "A night scene from a pixel-art driving game: a patrol car with its headlights on follows a yellow car along a seaside road, with a map, a speed display and a radio message on screen.",
+            caption: "The full wide picture, before cropping.",
+            width: 1440,
+            height: 900,
+          },
+          {
+            src: "/images/guides/clip-three-layouts.webp",
+            alt: "The same scene three times in vertical shape: a centre crop that cuts off the patrol car, a split with a close-up of the yellow car below, and the whole wide picture over a blurred background.",
+            caption: "Left: centre crop. Middle: split. Right: blurred background.",
+            width: 1668,
+            height: 960,
+          },
+        ],
+        links: [
+          {
+            label: "Play Saltwater Circuit (needs a computer with a keyboard)",
+            href: "https://chetanpujari5105.github.io/saltwater-circuit/",
+          },
         ],
       },
       {
@@ -682,7 +717,7 @@ export const guides: readonly Guide[] = [
     summary:
       "Seven kinds of opening line for Reels and Shorts, how to make the picture, the text and your voice agree, and a simple way to test which opening works for your audience.",
     author: "Chetan Pujari",
-    updated: "2026-12-03",
+    updated: "2026-12-23",
     draft: false,
     sections: [
       {
@@ -713,6 +748,31 @@ export const guides: readonly Guide[] = [
           "Most short videos have three channels at the start: what the viewer sees, the text on screen, and what you say. When all three point at the same idea, the hook lands faster.",
           "For example, for a video about resume mistakes: the picture is a resume with one line circled in red; the on-screen text says “Delete this line”; and you say “The first thing I would remove from almost every fresher resume is this.” A viewer watching with the sound off still gets the point from the picture and the text.",
           "Keep on-screen text short enough to read in about two seconds, place it near the top of the frame, and make sure it is large enough to read on a small phone.",
+        ],
+      },
+      {
+        id: "two-real-openings",
+        heading: "Two of my own openings, taken apart",
+        paragraphs: [
+          "Both pictures below are from the first two seconds of my own videos. I am not sharing watch-time numbers here, so read them as examples of how an opening is built, not as proof that one works better.",
+          "On the left, a video about using an Android phone from a Mac. The text says “Android on your Mac”. My first words are “This is my Android phone, and it is on my Mac.” The picture shows the phone’s screen on the laptop, with my hand pointing at it. All three say the same thing, so it makes sense with the sound off. This is the result-first kind of hook.",
+          "On the right, a video about my animated Gmail logo. The text says “How I made my Gmail logo animate”, which is a how-to promise. I start with “Whenever I work with any freelancing client, they always ask me this one question”, and then say the question. The text and the voice fit together, but the picture is only me talking. With the sound off, the text has to do all the work.",
+          "One way to make the second opening stronger is to show the moving logo while the first line is spoken. Try the same check on your own video: cover the text, then mute the sound, and see what is left.",
+        ],
+        figures: [
+          {
+            src: "/images/guides/reel-two-openings.webp",
+            alt: "Two vertical video frames. Left: a hand points at an Android phone screen shown on a laptop, with the text Android on your Mac. Right: Chetan talks to the camera, with the text How I made my Gmail logo animate.",
+            caption: "Left: the picture shows the promise. Right: only the text does.",
+            width: 1104,
+            height: 960,
+          },
+        ],
+        links: [
+          {
+            label: "Watch the Android on Mac video on YouTube",
+            href: "https://youtube.com/shorts/kbwh4YQA844",
+          },
         ],
       },
       {

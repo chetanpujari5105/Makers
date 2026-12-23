@@ -8,11 +8,13 @@
 
 **Fixed on the branch:** Home shows the newest paid products when none is featured. Empty goal pages leave the menus, Home and the sitemap and are `noindex`; they return by themselves when a product is published there. Guides is in the desktop and mobile menus.
 
-**New draft guide:** `animated-gmail-profile-picture`, from the owner's own PDF, Reel and frames. Draft until the owner approves it by name.
+**New guide:** `animated-gmail-profile-picture`, from the owner's own PDF, Reel, Reel caption and frames. The owner authorised publishing it on 2026-12-23. The full walkthrough is on the page; the PDF is optional.
+
+**Improved with the owner's own material (2026-12-23):** `clip-gameplay-for-reels` compares three crops of one screenshot from Saltwater Circuit, the owner's own game. `write-a-reel-hook` takes apart the openings of two of the owner's Reels (Sidekick mirroring and Gmail logo). No watch-time numbers were found, so the guide makes no claim about which works better.
 
 ### Audit of the seven published guides (2026-12-23)
 
-All seven are clearly written and do not repeat each other. None has a screenshot or an example from the owner, so each reads like many other pages on the same topic.
+All seven are clearly written and do not repeat each other. At the time of the audit none had a screenshot or an example from the owner, so each read like many other pages on the same topic. The clipping and hook guides now have some; the other five still have none.
 
 | Guide                           | Decision                                 | Why, and what to do                                                                                                                                    |
 | ------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -25,6 +27,8 @@ All seven are clearly written and do not repeat each other. None has a screensho
 | `follow-up-after-interview`     | Keep, add one real example               | Short but complete, with emails to copy. All are made up.                                                                                              |
 
 ### What the owner needs to send
+
+The clipping and hook guides are already better, and these items would finish them. The other five guides wait for theirs.
 
 **Gameplay clipping (one real clip, start to finish):**
 
@@ -40,11 +44,10 @@ All seven are clearly written and do not repeat each other. None has a screensho
 
 **Reel hooks (three of your own Reels):**
 
-1. Links to three Reels that open in different ways. One can be the Gmail logo Reel, which opens with "Whenever I work with any freelancing client, they always ask me this one question".
-2. For each, a screenshot of the first frame with its on-screen text.
-3. For each, the Insights screenshot that shows how long people watched. Hide anything private.
-4. One hook you rewrote: the old line, the new line and why.
-5. Which of the three worked best, in your own words.
+1. The link to the Gmail logo Reel, if it is posted. (The Sidekick one is linked already.)
+2. For both Reels, the Insights screenshot that shows how long people watched. Hide anything private.
+3. One hook you rewrote: the old line, the new line and why.
+4. Which opening worked best, in your own words.
 
 **File naming:** a screenshot of one real folder before renaming, and the same folder after.
 
@@ -64,7 +67,7 @@ After the owner approves and the branch is merged:
 - [ ] The menu shows Explore, Work Smarter, Guides and Free resources, on a computer and on a phone.
 - [ ] `/sitemap.xml` has no empty goal page. `/category/create` has `noindex` while it is empty.
 - [ ] The approved guides open, show their pictures, and appear in the sitemap. Drafts return 404.
-- [ ] Terms has no "[Owner to fill]" text (the lawyer's wording).
+- [ ] Terms has no "[Owner to fill]" text. Section 7 still shows "[Owner to fill] lawyer to add the limitation-of-liability wording". Claude must not write it: the lawyer's approved text is needed.
 - [ ] About says who the owner is and why they can teach this, in their own words.
 - [ ] `/ads.txt` still opens and the verification tag is still in the page source.
 - [ ] The improved clipping and hook guides are live.
