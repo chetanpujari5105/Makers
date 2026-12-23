@@ -100,7 +100,7 @@ export function HomeView({
                   enterKeyHint="search"
                   autoComplete="off"
                   maxLength={80}
-                  placeholder="Try “budget” or “Notion”…"
+                  placeholder="Try “interview” or “clipping”…"
                   className="pl-12"
                 />
               </div>

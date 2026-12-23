@@ -5,7 +5,7 @@ import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { goals } from "@/lib/brand";
+import type { Goal } from "@/lib/brand";
 import { productTypeLabel, levelLabel } from "@/lib/catalogue/labels";
 import {
   activeFilterCount,
@@ -22,7 +22,13 @@ import {
  * navigates in place (results crossfade); without it, it's a normal form. Filters sit in a native <details> (keyboard and screen-reader
  * support for free) that starts open whenever a filter is in use.
  */
-export function ExploreFilters({ filters }: { filters: CatalogueFilters }) {
+export function ExploreFilters({
+  filters,
+  goals,
+}: {
+  filters: CatalogueFilters;
+  goals: readonly Goal[];
+}) {
   const active = activeFilterCount(filters);
 
   return (
@@ -62,7 +68,7 @@ export function ExploreFilters({ filters }: { filters: CatalogueFilters }) {
               autoComplete="off"
               maxLength={80}
               defaultValue={filters.q ?? ""}
-              placeholder="Try “budget”, “Notion” or “poster”…"
+              placeholder="Try “interview” or “clipping”…"
               className="pl-12"
             />
           </div>
