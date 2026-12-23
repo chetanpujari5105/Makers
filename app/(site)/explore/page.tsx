@@ -7,6 +7,7 @@ import { Pagination } from "@/components/catalogue/pagination";
 import { Container } from "@/components/layout/container";
 import { ProductGrid } from "@/components/product/product-card";
 import { getCatalogue, getShownGoals } from "@/lib/catalogue/catalogue";
+import { comingSoon } from "@/lib/catalogue/coming-soon";
 import { goals } from "@/lib/brand";
 import { activeFilterCount, exploreHref, parseCatalogueFilters } from "@/lib/catalogue/filters";
 
@@ -79,6 +80,24 @@ async function ExploreResults({ searchParams }: Pick<PageProps<"/explore">, "sea
           <Pagination filters={filters} page={page} pageCount={pageCount} />
         </section>
       </ViewTransition>
+      {!narrowed && page === 1 && comingSoon.length > 0 ? (
+        <section
+          id="coming-soon"
+          aria-labelledby="coming-soon-title"
+          className="flex scroll-mt-24 flex-col gap-8 border-t border-border pt-10"
+        >
+          <div className="flex max-w-2xl flex-col gap-2">
+            <h2 id="coming-soon-title" className="text-h2">
+              Coming soon: Claude Code skills
+            </h2>
+            <p className="text-muted-foreground">
+              Six skills made by Chetan for planning, writing and posting social media content. You
+              can read about them now. They are not on sale yet.
+            </p>
+          </div>
+          <ProductGrid products={comingSoon} reveal />
+        </section>
+      ) : null}
     </>
   );
 }

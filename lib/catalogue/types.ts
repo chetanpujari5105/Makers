@@ -19,6 +19,8 @@ export type ProductSummary = {
   categoryName: string;
   coverImage: string | null;
   isSample: boolean;
+  /** Page is public but it can't be bought yet (lib/catalogue/coming-soon.ts). */
+  comingSoon?: boolean;
 };
 
 export type PublicFile = {

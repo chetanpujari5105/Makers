@@ -6,6 +6,7 @@ import { Container } from "@/components/layout/container";
 import { ProductPage } from "@/components/product/product-page";
 import { brand } from "@/lib/brand";
 import { getProduct, getRelated } from "@/lib/catalogue/catalogue";
+import { getComingSoon } from "@/lib/catalogue/coming-soon";
 import { productTypeLabel } from "@/lib/catalogue/labels";
 import { productJsonLd } from "@/lib/catalogue/json-ld";
 import { productSlugSchema } from "@/lib/validators";
@@ -21,7 +22,7 @@ import { productSlugSchema } from "@/lib/validators";
 
 async function load(params: PageProps<"/products/[slug]">["params"]) {
   const parsed = productSlugSchema.safeParse((await params).slug);
-  return parsed.success ? getProduct(parsed.data) : null;
+  return parsed.success ? ((await getProduct(parsed.data)) ?? getComingSoon(parsed.data)) : null;
 }
 
 export async function generateMetadata({
@@ -34,8 +35,8 @@ export async function generateMetadata({
     title: product.title,
     description,
     alternates: { canonical: `/products/${product.slug}` },
-    // Sample content must not be indexed as if it were a real product.
-    robots: product.isSample ? { index: false } : undefined,
+    // Sample content must not be indexed as if it were a real product; nor one nobody can buy yet.
+    robots: product.isSample || product.comingSoon ? { index: false } : undefined,
     openGraph: {
       type: "website",
       siteName: brand.name,
@@ -63,13 +64,16 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[slug]">, "p
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        // JSON-LD from database values; "<" is escaped so text can't close the tag.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productJsonLd(product)).replace(/</g, "\\u003c"),
-        }}
-      />
+      {/* No offer data for a product nobody can buy yet. */}
+      {product.comingSoon ? null : (
+        <script
+          type="application/ld+json"
+          // JSON-LD from database values; "<" is escaped so text can't close the tag.
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(productJsonLd(product)).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <ProductPage product={product} related={related} />
     </>
   );
