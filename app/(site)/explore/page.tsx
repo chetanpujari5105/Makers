@@ -6,7 +6,8 @@ import { ExploreFilters } from "@/components/catalogue/explore-filters";
 import { Pagination } from "@/components/catalogue/pagination";
 import { Container } from "@/components/layout/container";
 import { ProductGrid } from "@/components/product/product-card";
-import { getCatalogue } from "@/lib/catalogue/catalogue";
+import { getCatalogue, getShownGoals } from "@/lib/catalogue/catalogue";
+import { goals } from "@/lib/brand";
 import { activeFilterCount, exploreHref, parseCatalogueFilters } from "@/lib/catalogue/filters";
 
 export const metadata: Metadata = {
@@ -34,13 +35,21 @@ export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
 
 async function ExploreResults({ searchParams }: Pick<PageProps<"/explore">, "searchParams">) {
   const filters = parseCatalogueFilters(await searchParams);
-  const { items, total, page, pageCount } = await getCatalogue(filters);
+  const [{ items, total, page, pageCount }, shownGoals] = await Promise.all([
+    getCatalogue(filters),
+    getShownGoals(),
+  ]);
   const narrowed = Boolean(filters.q) || activeFilterCount(filters) > 0;
 
   return (
     <>
       {/* key: re-mount so the form's values follow client-side navigation (e.g. “Clear all”). */}
-      <ExploreFilters key={exploreHref(filters)} filters={filters} />
+      <ExploreFilters
+        key={exploreHref(filters)}
+        filters={filters}
+        // An old link to an empty goal still shows that goal as the active filter.
+        goals={goals.filter((goal) => shownGoals.includes(goal) || goal.slug === filters.goal)}
+      />
       <ViewTransition update="crossfade" default="none">
         <section aria-labelledby="results-title" className="flex flex-col gap-8">
           <h2 id="results-title" className="text-h3" aria-live="polite">
