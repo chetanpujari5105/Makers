@@ -42,7 +42,8 @@ export async function getRelated(product: { slug: string; goalSlug: string }) {
 
 async function getPublishedGoalSlugs() {
   "use cache";
-  cacheLife("minutes");
+  // Long, because the header puts this on every page; admin changes clear the tag straight away.
+  cacheLife("weeks");
   cacheTag("catalogue");
   return queries.listPublishedGoalSlugs();
 }
