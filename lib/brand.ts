@@ -105,15 +105,24 @@ export const goals: readonly Goal[] = [
   },
 ];
 
-export const primaryNav: readonly NavLink[] = [
-  { label: "Explore", href: "/explore" },
-  ...goals.map((goal) => ({ label: goal.label, href: `/category/${goal.slug}` })),
-  { label: "Free resources", href: "/free" },
-];
+/** Shown once the owner approves a guide. */
+const guidesNav: readonly NavLink[] =
+  publishedGuides.length > 0 ? [{ label: "Guides", href: "/guides" }] : [];
+
+/** Pass the goals that have products, so the menu never leads to an empty page. */
+export function primaryNav(shownGoals: readonly Goal[]): NavLink[] {
+  return [
+    { label: "Explore", href: "/explore" },
+    ...shownGoals.map((goal) => ({ label: goal.label, href: `/category/${goal.slug}` })),
+    ...guidesNav,
+    { label: "Free resources", href: "/free" },
+  ];
+}
 
 /** Extra links shown under the goals in the mobile menu. */
 export const mobileSecondaryNav: readonly NavLink[] = [
   { label: "Explore everything", href: "/explore" },
+  ...guidesNav,
   { label: "Free resources", href: "/free" },
   { label: "Contact", href: "/contact" },
 ];
@@ -126,8 +135,8 @@ export const footerNav: readonly { heading: string; links: readonly NavLink[] }[
     links: [
       { label: "Explore", href: "/explore" },
       { label: "Free resources", href: "/free" },
-      // Shown once the owner approves a guide. Bundles and Find stay unlinked until built (AdSense: no "being built" pages).
-      ...(publishedGuides.length > 0 ? [{ label: "Guides", href: "/guides" }] : []),
+      ...guidesNav,
+      // Bundles and Find stay unlinked until built (AdSense: no "being built" pages).
     ],
   },
   {

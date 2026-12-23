@@ -1,18 +1,17 @@
 import type { MetadataRoute } from "next";
 
 import { publishedGuides } from "@/content/guides";
-import { goals } from "@/lib/brand";
-import { getPublishedSlugs } from "@/lib/catalogue/catalogue";
+import { getPublishedSlugs, getShownGoals } from "@/lib/catalogue/catalogue";
 import { siteUrl } from "@/lib/site-url";
 
 /*
- * Only real, public pages: published products, the goal pages, the built
+ * Only real, public pages: published products, goal pages that have products, the built
  * catalogue pages and the reviewed policy pages. Drafts, archived and sample products, placeholders ("being built"),
  * /design-preview, My Library and admin are left out.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const products = await getPublishedSlugs();
+  const [products, goals] = await Promise.all([getPublishedSlugs(), getShownGoals()]);
   return [
     { url: `${base}/` },
     { url: `${base}/explore` },

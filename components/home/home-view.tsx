@@ -10,6 +10,7 @@ import { ProductCover } from "@/components/product/product-cover";
 import { FluidOrb } from "@/components/rare-ui/fluid-orb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { Goal } from "@/lib/brand";
 import type { ProductTypeKey } from "@/lib/catalogue/content-schema";
 import { productTypeLabel } from "@/lib/catalogue/labels";
 import type { ProductSummary } from "@/lib/catalogue/types";
@@ -51,9 +52,12 @@ const typePlates: { productType: ProductTypeKey; goalSlug: string }[] = [
 export function HomeView({
   featured,
   free,
+  goals,
 }: {
   featured: ProductSummary[];
   free: ProductSummary[];
+  /** Goals that have products. */
+  goals: readonly Goal[];
 }) {
   const shown = [...featured, ...free]
     .filter((p, i, all) => all.findIndex((q) => q.slug === p.slug) === i)
@@ -120,41 +124,45 @@ export function HomeView({
         </Container>
       </section>
 
-      {/* 5. Goals: a numbered index */}
-      <section
-        id="goals"
-        aria-labelledby="goals-title"
-        className="scroll-mt-20 border-t border-foreground"
-      >
-        <Container>
-          <h2 id="goals-title" className="sr-only">
-            Start with a goal
-          </h2>
-          <Reveal>
-            <GoalList />
-          </Reveal>
-        </Container>
-      </section>
+      {/* 5. Goals: a numbered index, once there is a choice to make */}
+      {goals.length > 1 ? (
+        <section
+          id="goals"
+          aria-labelledby="goals-title"
+          className="scroll-mt-20 border-t border-foreground"
+        >
+          <Container>
+            <h2 id="goals-title" className="sr-only">
+              Start with a goal
+            </h2>
+            <Reveal>
+              <GoalList goals={goals} />
+            </Reveal>
+          </Container>
+        </section>
+      ) : null}
 
-      {/* 6. Featured */}
-      <section aria-labelledby="featured-title" className="py-section">
-        <Container className="flex flex-col gap-10">
-          <SectionHeader
-            id="featured-title"
-            title="Featured resources"
-            href="/explore"
-            linkLabel="Explore everything"
-          />
-          {featured.length > 0 ? (
-            <ProductGrid products={featured} reveal />
-          ) : (
-            <CatalogueEmpty
-              title="The first resources are on their way"
-              body="Nothing has been published yet. Browse the goals above to see what’s planned, or check back soon."
+      {/* 6. Featured; left out when only free products exist (they have their own strip) */}
+      {featured.length > 0 || free.length === 0 ? (
+        <section aria-labelledby="featured-title" className="py-section">
+          <Container className="flex flex-col gap-10">
+            <SectionHeader
+              id="featured-title"
+              title="Featured resources"
+              href="/explore"
+              linkLabel="Explore everything"
             />
-          )}
-        </Container>
-      </section>
+            {featured.length > 0 ? (
+              <ProductGrid products={featured} reveal />
+            ) : (
+              <CatalogueEmpty
+                title="The first resources are on their way"
+                body="Nothing has been published yet. Please check back soon."
+              />
+            )}
+          </Container>
+        </section>
+      ) : null}
 
       {/* 7. Free strip */}
       {free.length > 0 ? (

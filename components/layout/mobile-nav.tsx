@@ -5,14 +5,22 @@ import { ArrowRightIcon, MenuIcon, XIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { Button } from "@/components/ui/button";
-import { goals, libraryLink, mobileSecondaryNav } from "@/lib/brand";
+import type { Goal, NavLink } from "@/lib/brand";
 
 /*
  * Mobile menu — a side panel built on the Radix Dialog primitive, so it gets
  * focus trapping, Escape to close and focus return for free. Every link is
  * wrapped in DialogPrimitive.Close so the panel closes on navigation.
  */
-function MobileNav() {
+function MobileNav({
+  goals,
+  links,
+  libraryLink,
+}: {
+  goals: readonly Goal[];
+  links: readonly NavLink[];
+  libraryLink: NavLink;
+}) {
   return (
     <DialogPrimitive.Root>
       <DialogPrimitive.Trigger asChild>
@@ -62,7 +70,7 @@ function MobileNav() {
             </ul>
 
             <ul className="mt-6 flex flex-col gap-1">
-              {mobileSecondaryNav.map((link) => (
+              {links.map((link) => (
                 <li key={link.href}>
                   <DialogPrimitive.Close asChild>
                     <Link

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { existsSync } from "node:fs";
 
-import { inArray, like } from "drizzle-orm";
+import { eq, inArray, like } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -120,6 +120,17 @@ describe.skipIf(!hasDb)("public catalogue queries (development database)", () =>
     expect(sitemap).not.toContain(slugs.draft);
     expect(sitemap).not.toContain(slugs.archived);
     expect(JSON.stringify(all)).not.toContain(SECRET);
+  });
+
+  it("lists a goal only when it has a published product", async () => {
+    const slugsOf = async () => (await q.listPublishedGoalSlugs()).sort();
+    const published = await db
+      .selectDistinct({ slug: schema.categories.slug })
+      .from(schema.products)
+      .innerJoin(schema.categories, eq(schema.products.categoryId, schema.categories.id))
+      .where(eq(schema.products.status, "published"));
+    expect(await slugsOf()).toContain("learn"); // the published fixture
+    expect(await slugsOf()).toEqual(published.map((row) => row.slug).sort());
   });
 
   it("combines search with goal, type, level, price, cost and setup filters", async () => {

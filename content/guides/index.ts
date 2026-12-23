@@ -14,10 +14,236 @@ export type Guide = {
   /** ISO date (YYYY-MM-DD) of the last real change. */
   updated: string;
   draft: boolean;
-  sections: { id: string; heading: string; paragraphs: string[] }[];
+  sections: GuideSection[];
+};
+
+/** Shown in this order: paragraphs, bullets, steps, prompt, figures, links. */
+export type GuideSection = {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+  steps?: string[];
+  /** Text the reader copies into an AI tool. */
+  prompt?: { label: string; text: string };
+  /** Only the owner's real screenshots and frames, never mock-ups. */
+  figures?: { src: string; alt: string; caption: string; width: number; height: number }[];
+  links?: { label: string; href: string }[];
 };
 
 export const guides: readonly Guide[] = [
+  {
+    slug: "animated-gmail-profile-picture",
+    title: "How to make your Gmail profile picture move",
+    summary:
+      "Turn your logo or initials into a short looping GIF with ChatGPT or free tools, set it as your Google Account photo, and check that it plays.",
+    author: "Chetan Pujari",
+    updated: "2026-12-23",
+    draft: false,
+    sections: [
+      {
+        id: "what-it-is",
+        heading: "What you are making",
+        paragraphs: [
+          "Your Gmail picture is your Google Account photo. Google accepts a GIF there, and Gmail on a computer can play it, so a small loop of your logo moves next to your name when someone opens your email. It is not an email signature, and it needs no browser extension.",
+          "I use one for Chetan Studio. The petals break apart, spin, come back together as a flower, and then the name appears on top. The three pictures below are from a video I took of my own screen.",
+          "Google explains how to change the photo, but it does not promise that a GIF will play everywhere. Some apps and devices show only the first frame. That one fact shapes the most important rule in this guide: your first frame must be your complete, readable logo.",
+        ],
+        figures: [
+          {
+            src: "/images/guides/gmail-avatar-moving.webp",
+            alt: "Three moments of the same round profile picture: separate petals, a joined flower, then the words Chetan Studio.",
+            caption: "My avatar at three moments, filmed on my computer screen.",
+            width: 916,
+            height: 300,
+          },
+        ],
+      },
+      {
+        id: "what-you-need",
+        heading: "What you need",
+        paragraphs: ["You can do all of this without paying. You need:"],
+        bullets: [
+          "A square picture of your logo or initials. If you don’t have one, there is a prompt for it below.",
+          "ChatGPT with image creation. Free accounts have limits, and making a GIF directly is not available to everyone yet. There is a free route below that doesn’t need it.",
+          "Ezgif, a free website that joins pictures into a GIF, resizes it and makes the file smaller.",
+          "A computer, to upload the photo and to test it.",
+        ],
+      },
+      {
+        id: "logo",
+        heading: "Start with a still logo that works when it is tiny",
+        paragraphs: [
+          "Gmail shows your picture very small, so design for that size first. Use a simple shape, strong contrast and very little text. If your full name turns into a blur, use your initials or only the symbol.",
+          "Already have a logo? Save it as a square PNG with empty space around it, because Google crops the picture to a circle. If you are starting from nothing, paste this prompt into ChatGPT and replace the words in square brackets.",
+          "Before you use a new logo for a business, search its name on Google and check the image with Google Lens. If something looks too similar, change the shape and the lettering. A search like this is a sensible check, not legal clearance.",
+        ],
+        prompt: {
+          label: "Prompt for a simple logo",
+          text: "Create a minimalist personal profile logo using my name [FULL NAME] or initials [INITIALS]. Use bold custom typography and one simple original graphic accent in [COLOR]. Center the design on a solid background in a square 1:1 canvas. It must remain recognizable at 40 pixels and fit a circular avatar. No extra wording, shadows or decorative clutter. Generate one polished logo.",
+        },
+      },
+      {
+        id: "animate",
+        heading: "Animate it with ChatGPT",
+        paragraphs: [
+          "Upload your still logo to a ChatGPT conversation and paste the prompt below. It asks for one actual GIF. It also gives ChatGPT a second option, a sheet of 16 frames, in case it can’t make a GIF for you.",
+          "When you get a GIF, download it and open it in a browser tab to make sure it moves. If you want a change, ask for it in the same conversation, so ChatGPT still has your logo and the earlier version to work from.",
+        ],
+        prompt: {
+          label: "Main animation prompt",
+          text: "Use my uploaded logo as the exact brand reference. Preserve its spelling, colors, typography and recognizable symbol. Create an animated GIF for my Gmail / Google Account profile picture, with a 1:1 square canvas and a clean solid background.\n\nBegin with the finished readable logo as a static fallback. Animate the symbol using elastic squash-and-stretch, a smooth separation into small shapes, a circular orbit and a satisfying reassembly. Then reveal the brand name with a controlled slide or fade. Finish with the original logo, crisp and centered, and hold before returning seamlessly to the first frame.\n\nKeep every important element inside the central 75% of the canvas for a circular crop. Avoid extra words, flicker, distorted letters, watermarks or visible grid lines. Aim for a 3-5 second loop. Output one actual looping GIF file. If direct GIF creation is unavailable, create a 4 × 4 sprite sheet of 16 equal square frames, no borders or gaps, ordered left to right and top to bottom.",
+        },
+        figures: [
+          {
+            src: "/images/guides/gmail-bloom-frames.webp",
+            alt: "Five frames in order: the full logo, separate petals, a spinning flower, the name sliding in, and the full logo again.",
+            caption:
+              "Five frames from the centred version in my PDF guide. It starts and ends on the complete logo. Yours will look different.",
+            width: 1532,
+            height: 300,
+          },
+        ],
+      },
+      {
+        id: "my-versions",
+        heading: "What went wrong in my first versions",
+        paragraphs: [
+          "My first result was not the one I kept. The first versions had no real animation. When I asked again I got more options, but the text sat to the side of the flower, and I didn’t like it there.",
+          "So I asked for the flower in the centre, and picked the version where the flower builds up and the name settles in. When you ask for a change, describe the layout as well as the movement.",
+          "So if your first GIF is close but not right, don’t start again. Say what to keep, then name the one thing to change.",
+        ],
+        figures: [
+          {
+            src: "/images/guides/gmail-before-after.webp",
+            alt: "Left: a small flower with Chetan Studio written beside it. Right: Chetan Studio in the centre with a large pale flower behind it.",
+            caption:
+              "Left: name beside the symbol. Right: name in the centre, with the flower behind it.",
+            width: 608,
+            height: 300,
+          },
+        ],
+        prompt: {
+          label: "Prompt to fix one thing at a time",
+          text: "Keep the approved logo and typography unchanged. Make the motion smoother, remove flicker and maintain consistent proportions. Slow the animation down, extend the final readable hold, and keep all important content within the circular crop.",
+        },
+      },
+      {
+        id: "styles",
+        heading: "Five movements to try",
+        paragraphs: [
+          "Try one movement at a time. Add its description to the main prompt, or ask ChatGPT to change only the motion of the GIF it already made.",
+        ],
+        bullets: [
+          "Liquid: the symbol melts into glossy drops, which swirl and join back into the exact logo.",
+          "Glass lens: a clear lens slides across the logo and magnifies what is under it.",
+          "Petal orbit: the parts of the symbol separate, travel in a circle and snap back.",
+          "Inflatable: the symbol puffs up like soft 3D plastic, then flattens again.",
+          "Paper stop motion: the logo builds itself from pieces of cut paper.",
+        ],
+        figures: [
+          {
+            src: "/images/guides/gmail-style-frames.webp",
+            alt: "Five versions of the Chetan Studio logo: liquid drops, a glass lens, orbiting petals, an inflated flower and cut paper.",
+            caption: "One frame from each style in my PDF guide, in the same order as the list.",
+            width: 1532,
+            height: 300,
+          },
+        ],
+      },
+      {
+        id: "free-route",
+        heading: "The free route when ChatGPT won’t make a GIF",
+        paragraphs: [
+          "If you got a grid of 16 pictures instead of a GIF, or you have used up your free images, you can build the GIF yourself.",
+          "No AI at all? In Google Slides, choose File, then Page setup, and set a custom square size. Add your logo and one simple shape. Duplicate the slide 6 to 10 times and move, turn or resize the shape a little on each copy, keeping the text still. Download each slide as a PNG and start from step 3.",
+          "Ezgif is a public website, so don’t upload anything private or confidential to it.",
+        ],
+        steps: [
+          "Open the Ezgif sprite sheet cutter and upload your 4 × 4 sheet.",
+          "Choose 4 columns and 4 rows, cut the sheet, and save the pictures.",
+          "Open the Ezgif GIF maker and upload the pictures in order, with the complete logo first.",
+          "Set the delay to between 15 and 25 for the moving frames. Ezgif counts in hundredths of a second, so that is 0.15 to 0.25 seconds each.",
+          "Give the last frame a delay of 80 to 120, so people have time to read your name.",
+          "Leave the loop count empty so it repeats forever, then make the GIF and save it.",
+        ],
+        links: [
+          { label: "Ezgif sprite sheet cutter", href: "https://ezgif.com/sprite-cutter" },
+          { label: "Ezgif GIF maker", href: "https://ezgif.com/maker" },
+        ],
+      },
+      {
+        id: "prepare",
+        heading: "Get the file ready",
+        paragraphs: [
+          "These settings are good starting points, not official Google limits. If the file is too big, use fewer frames or gentle compression, then look closely for smudges around the letters.",
+        ],
+        bullets: [
+          "Shape: square.",
+          "Size: 256 × 256 or 512 × 512 pixels.",
+          "Length: 3 to 5 seconds, looping forever.",
+          "File size: under 1 MB if you can.",
+          "First frame: the complete logo, easy to read.",
+        ],
+        links: [{ label: "Ezgif resize tool", href: "https://ezgif.com/resize" }],
+      },
+      {
+        id: "upload",
+        heading: "Set it as your Google Account photo",
+        paragraphs: [
+          "Do this on a computer. This photo is used across Google, not only in Gmail, so pick something you are happy to show everywhere.",
+        ],
+        steps: [
+          "Go to myaccount.google.com/personal-info and sign in to the account you send email from.",
+          "Click Profile picture, then choose Upload from Device and pick your GIF.",
+          "Adjust the circle so your logo fits inside it, then click Next.",
+          "Click Save as profile picture. If the preview looks still, save anyway and test it before you decide it failed.",
+        ],
+        links: [
+          {
+            label: "Google’s own steps for changing the picture",
+            href: "https://support.google.com/mail/answer/35529?hl=en",
+          },
+        ],
+      },
+      {
+        id: "test",
+        heading: "Test it properly",
+        paragraphs: [
+          "Send an email to a different Gmail address and open it in Gmail on a computer. Look at the picture next to your name. Google says a new photo can take some time to appear everywhere, so wait and refresh before you change anything.",
+          "Then open the same email on a phone. If it is still there, check that the still frame looks good, because that is what some people will see.",
+        ],
+      },
+      {
+        id: "problems",
+        heading: "If something goes wrong",
+        paragraphs: [
+          "Only the first frame shows. Open the GIF in a browser tab. If it doesn’t move there, the file is a still picture and needs to be made again. If it does move there, try Gmail on a computer, signed in to a second account.",
+          "The upload fails or the crop looks bad. Export it again as a 256 × 256 square with fewer frames, and leave more empty space around the logo.",
+          "It moves too fast. Increase the delay between frames in Ezgif, and hold the finished logo for about one second. Avoid quick flashing, which is uncomfortable for many people and can be harmful to some.",
+          "ChatGPT changes the spelling of your name. Upload the still logo again and ask for no changes to the lettering. If it keeps happening, leave the text still and animate only the symbol.",
+          "You can’t change the photo on a work or school account. Your organisation may control it, so ask the person who manages your accounts.",
+        ],
+      },
+      {
+        id: "worth-it",
+        heading: "When a still picture is the better choice",
+        paragraphs: [
+          "If the GIF looks blurry or distracting at inbox size, use the still logo. A clear picture that people recognise does more for you than a movement they can’t make out. Keep the PNG you started with, so you can switch back at any time.",
+        ],
+        links: [
+          {
+            label: "Free PDF version of this guide, with ten styles and more prompts",
+            href: "/products/animated-gmail-profile-picture",
+          },
+          {
+            label: "Matt Dunham’s test of an animated Gmail photo, made with code",
+            href: "https://dunhammatt.com/blog/animated-gmail-profile-picture-gif/",
+          },
+        ],
+      },
+    ],
+  },
   {
     slug: "name-your-reel-links",
     title: "How to name your Reel links so you can see which one worked",
@@ -369,7 +595,7 @@ export const guides: readonly Guide[] = [
     summary:
       "A repeatable routine for finding the best moments in a recording, cropping them to 9:16, and adding the opening and captions that make a short clip worth watching.",
     author: "Chetan Pujari",
-    updated: "2026-12-03",
+    updated: "2026-12-23",
     draft: false,
     sections: [
       {
@@ -406,6 +632,41 @@ export const guides: readonly Guide[] = [
           "Reels, Shorts and similar feeds are vertical, with a shape of 9 by 16, usually exported at 1080 by 1920 pixels. Your recording is horizontal, so you need to decide which part of the picture to keep.",
           "There are three common layouts. A centre crop keeps the middle third of the screen at full height; it is simple and works when the action is in the middle. A split layout puts the gameplay in the top half and a zoomed-in detail, or your face camera, in the bottom half. A blurred-background layout shows the whole horizontal video in the middle with a blurred, enlarged copy filling the space above and below; it keeps everything visible but makes the action small on a phone.",
           "Whichever you choose, keep the important action and any text away from the very bottom and the right-hand edge of the frame, because the app places its buttons, captions and your username there.",
+        ],
+      },
+      {
+        id: "crop-example",
+        heading: "The same moment in three layouts",
+        paragraphs: [
+          "The wide picture is a screenshot from Saltwater Circuit, a browser game I built with AI coding tools. It is a still picture, not a finished clip, but the choice is the same: a patrol car is chasing the yellow car, and you have to decide what to lose.",
+          "Here is what each layout does to it, from left to right in the second picture. The centre crop is easy to fix: both cars fit if you slide the crop to the right instead of using the exact middle.",
+        ],
+        bullets: [
+          "Centre crop: the yellow car is large and clear, but the edge cuts through the patrol car. The map and the speed are gone.",
+          "Split: the top half shows both cars, and the bottom half zooms in on the yellow one. The map and the speed are gone here too.",
+          "Blurred background: nothing is cut off, but the cars are small, and the speed and the radio message are hard to read on a phone.",
+        ],
+        figures: [
+          {
+            src: "/images/guides/clip-wide.webp",
+            alt: "A night scene from a pixel-art driving game: a patrol car with its headlights on follows a yellow car along a seaside road, with a map, a speed display and a radio message on screen.",
+            caption: "The full wide picture, before cropping.",
+            width: 1440,
+            height: 900,
+          },
+          {
+            src: "/images/guides/clip-three-layouts.webp",
+            alt: "The same scene three times in vertical shape: a centre crop that cuts off the patrol car, a split with a close-up of the yellow car below, and the whole wide picture over a blurred background.",
+            caption: "Left: centre crop. Middle: split. Right: blurred background.",
+            width: 1668,
+            height: 960,
+          },
+        ],
+        links: [
+          {
+            label: "Play Saltwater Circuit (needs a computer with a keyboard)",
+            href: "https://chetanpujari5105.github.io/saltwater-circuit/",
+          },
         ],
       },
       {
@@ -456,7 +717,7 @@ export const guides: readonly Guide[] = [
     summary:
       "Seven kinds of opening line for Reels and Shorts, how to make the picture, the text and your voice agree, and a simple way to test which opening works for your audience.",
     author: "Chetan Pujari",
-    updated: "2026-12-03",
+    updated: "2026-12-23",
     draft: false,
     sections: [
       {
@@ -487,6 +748,31 @@ export const guides: readonly Guide[] = [
           "Most short videos have three channels at the start: what the viewer sees, the text on screen, and what you say. When all three point at the same idea, the hook lands faster.",
           "For example, for a video about resume mistakes: the picture is a resume with one line circled in red; the on-screen text says “Delete this line”; and you say “The first thing I would remove from almost every fresher resume is this.” A viewer watching with the sound off still gets the point from the picture and the text.",
           "Keep on-screen text short enough to read in about two seconds, place it near the top of the frame, and make sure it is large enough to read on a small phone.",
+        ],
+      },
+      {
+        id: "two-real-openings",
+        heading: "Two of my own openings, taken apart",
+        paragraphs: [
+          "Both pictures below are from the first two seconds of my own videos. I am not sharing watch-time numbers here, so read them as examples of how an opening is built, not as proof that one works better.",
+          "On the left, a video about using an Android phone from a Mac. The text says “Android on your Mac”. My first words are “This is my Android phone, and it is on my Mac.” The picture shows the phone’s screen on the laptop, with my hand pointing at it. All three say the same thing, so it makes sense with the sound off. This is the result-first kind of hook.",
+          "On the right, a video about my animated Gmail logo. The text says “How I made my Gmail logo animate”, which is a how-to promise. I start with “Whenever I work with any freelancing client, they always ask me this one question”, and then say the question. The text and the voice fit together, but the picture is only me talking. With the sound off, the text has to do all the work.",
+          "One way to make the second opening stronger is to show the moving logo while the first line is spoken. Try the same check on your own video: cover the text, then mute the sound, and see what is left.",
+        ],
+        figures: [
+          {
+            src: "/images/guides/reel-two-openings.webp",
+            alt: "Two vertical video frames. Left: a hand points at an Android phone screen shown on a laptop, with the text Android on your Mac. Right: Chetan talks to the camera, with the text How I made my Gmail logo animate.",
+            caption: "Left: the picture shows the promise. Right: only the text does.",
+            width: 1104,
+            height: 960,
+          },
+        ],
+        links: [
+          {
+            label: "Watch the Android on Mac video on YouTube",
+            href: "https://youtube.com/shorts/kbwh4YQA844",
+          },
         ],
       },
       {

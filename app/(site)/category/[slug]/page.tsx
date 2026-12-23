@@ -29,10 +29,13 @@ export async function generateMetadata({
 }: PageProps<"/category/[slug]">): Promise<Metadata> {
   const goal = findGoal((await params).slug);
   if (!goal) return { title: "Page not found", robots: { index: false } };
+  const { total } = await getCatalogue({ goal: goal.slug });
   return {
     title: goal.label,
     description: `${goal.description} ${goal.examples}.`,
     alternates: { canonical: `/category/${goal.slug}` },
+    // An empty goal page is thin content: out of search until it has a product.
+    robots: total === 0 ? { index: false } : undefined,
   };
 }
 

@@ -1,5 +1,84 @@
 # AdSense review watch
 
+**Status: rejected 2026-12-22, reason "Low value content"** (`makers-alpha.vercel.app`; ownership passed, `ads.txt` "Authorized"). Google doesn't say which pages failed. Don't request a new review until the recovery list below is done and live.
+
+## Recovery (branch `adsense-recovery`, started 2026-12-23)
+
+**Likely causes found on the live site:** Home said "Nothing has been published yet" because no product was featured; 3 of 4 goal pages were empty but in the menu and sitemap; guides were linked only from the footer; Terms shows an "[Owner to fill]" marker; the guides have no first-hand material.
+
+**Fixed on the branch:** Home shows the newest paid products when none is featured. Empty goal pages leave the menus, Home and the sitemap and are `noindex`; they return by themselves when a product is published there. Guides is in the desktop and mobile menus.
+
+**New guide:** `animated-gmail-profile-picture`, from the owner's own PDF, Reel, Reel caption and frames. The owner authorised publishing it on 2026-12-23. The full walkthrough is on the page; the PDF is optional.
+
+**Improved with the owner's own material (2026-12-23):** `clip-gameplay-for-reels` compares three crops of one screenshot from Saltwater Circuit, the owner's own game. `write-a-reel-hook` takes apart the openings of two of the owner's Reels (Sidekick mirroring and Gmail logo). No watch-time numbers were found, so the guide makes no claim about which works better.
+
+### Audit of the seven published guides (2026-12-23)
+
+All seven are clearly written and do not repeat each other. At the time of the audit none had a screenshot or an example from the owner, so each read like many other pages on the same topic. The clipping and hook guides now have some; the other five still have none.
+
+| Guide                           | Decision                                 | Why, and what to do                                                                                                                                    |
+| ------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `clip-gameplay-for-reels`       | **Improve first**                        | Matches a paid kit, and it is a visual job with no pictures. Needs one real clip followed from start to finish.                                        |
+| `write-a-reel-hook`             | **Improve second**                       | The owner posts Reels, so real hooks and their results are possible. Today every example is made up.                                                   |
+| `name-files-and-folders`        | Improve                                  | Good system, no proof. One before-and-after picture of a real folder is enough.                                                                        |
+| `one-page-resume-for-freshers`  | Improve                                  | Strong text. Needs one picture of a finished one-page resume.                                                                                          |
+| `tell-me-about-yourself`        | Keep, add one real example               | Complete, and the main interview guide, but every example is made up.                                                                                  |
+| `star-method-interview-answers` | Consolidate, unless a real story arrives | Useful but very common. With one true story from the owner, keep it. Without one, merge it into `tell-me-about-yourself` and redirect the old address. |
+| `follow-up-after-interview`     | Keep, add one real example               | Short but complete, with emails to copy. All are made up.                                                                                              |
+
+### What the owner needs to send
+
+The clipping and hook guides are already better, and these items would finish them. The other five guides wait for theirs.
+
+**Gameplay clipping (one real clip, start to finish):**
+
+1. The game, the recording app and the editing app you used.
+2. Screenshot: the recording app's video settings, showing size and frame rate.
+3. Screenshot: its audio settings, showing whether game and microphone are on separate tracks.
+4. Your real list of marked moments from one session (a photo of the note is fine).
+5. One wide frame from the recording and the same moment after the vertical crop.
+6. Screenshot: the editing timeline of that clip.
+7. Screenshot: the export settings.
+8. The finished clip, 10 to 30 seconds, from footage you recorded, plus its link if you posted it.
+9. One clip that didn't work, and one sentence on why.
+
+**Reel hooks (three of your own Reels):**
+
+1. The link to the Gmail logo Reel, if it is posted. (The Sidekick one is linked already.)
+2. For both Reels, the Insights screenshot that shows how long people watched. Hide anything private.
+3. One hook you rewrote: the old line, the new line and why.
+4. Which opening worked best, in your own words.
+
+**File naming:** a screenshot of one real folder before renaming, and the same folder after.
+
+**Resume:** one finished one-page resume with private details removed, and its owner's permission to show it.
+
+**Tell me about yourself:** the introduction you really use with a client or employer, in your own words, and what you changed in it over time.
+
+**STAR method:** one true work story: what was happening, what you had to do, what you did, and how it ended. If you don't have one you want to share, say so and the guide gets merged.
+
+**Follow-up email:** one real follow-up you sent to a client or employer, with names removed, and what happened next.
+
+### Check on the public site before requesting review
+
+After the owner approves and the branch is merged:
+
+- [ ] Home shows real products and nowhere says "Nothing has been published yet".
+- [ ] The menu shows Explore, Work Smarter, Guides and Free resources, on a computer and on a phone.
+- [ ] `/sitemap.xml` has no empty goal page. `/category/create` has `noindex` while it is empty.
+- [ ] The approved guides open, show their pictures, and appear in the sitemap. Drafts return 404.
+- [ ] Terms has no "[Owner to fill]" text. Section 7 still shows "[Owner to fill] lawyer to add the limitation-of-liability wording". Claude must not write it: the lawyer's approved text is needed.
+- [ ] About says who the owner is and why they can teach this, in their own words.
+- [ ] `/ads.txt` still opens and the verification tag is still in the page source.
+- [ ] The improved clipping and hook guides are live.
+- [ ] Search Console shows the main pages as indexed, and the site has some real visitors.
+
+If the owner buys the domain, do that before requesting review: a new domain needs its own review.
+
+---
+
+## First review: notes from 2026-12
+
 **Review began:** 2026-12-03 (Google's "site under review" email; Google says it can take up to 4 weeks, so expect an answer by about 2026-12-31).
 **Publisher ID:** already in the code (`app/layout.tsx` verification meta tag, `public/ads.txt`).
 **Ads:** OFF. On `main` there is no ad code at all: no AdSense script, no ad slots and no consent banner. `NEXT_PUBLIC_ADS_ENABLED` is not read anywhere on `main`.

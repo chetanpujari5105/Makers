@@ -1,7 +1,11 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { getGuide, guides, publishedGuides, visibleGuides } from "@/content/guides";
 
 // The owner approves guides by name. Add a slug here in the same change that sets its `draft: false`.
 const ownerApproved: string[] = [
+  "animated-gmail-profile-picture",
   "tell-me-about-yourself",
   "star-method-interview-answers",
   "one-page-resume-for-freshers",
@@ -31,6 +35,14 @@ describe("guides", () => {
     expect(new Set(guides.map((g) => g.slug)).size).toBe(guides.length);
     for (const guide of guides) {
       expect(new Set(guide.sections.map((s) => s.id)).size, guide.slug).toBe(guide.sections.length);
+    }
+  });
+
+  it("use images that exist, with alt text and a caption", () => {
+    for (const figure of guides.flatMap((g) => g.sections.flatMap((s) => s.figures ?? []))) {
+      expect(existsSync(join(process.cwd(), "public", figure.src)), figure.src).toBe(true);
+      expect(figure.alt).not.toBe("");
+      expect(figure.caption).not.toBe("");
     }
   });
 
