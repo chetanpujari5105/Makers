@@ -1,12 +1,12 @@
 # AdSense review watch
 
-**Status: rejected 2026-12-22, reason "Low value content"** (`makers-alpha.vercel.app`; ownership passed, `ads.txt` "Authorized"). Google doesn't say which pages failed. Don't request a new review until the recovery list below is done and live.
+**Status: rejected 2026-12-22, reason "Low value content"** (`makers-alpha.vercel.app`; ownership passed, `ads.txt` "Authorized"). Google doesn't say which pages failed. The recovery is live since 2026-12-23. **Not ready for a new review yet:** see the unticked items below.
 
-## Recovery (branch `adsense-recovery`, started 2026-12-23)
+## Recovery (branch `adsense-recovery`, merged 2026-12-23, merge commit `b6c5b84`)
 
 **Likely causes found on the live site:** Home said "Nothing has been published yet" because no product was featured; 3 of 4 goal pages were empty but in the menu and sitemap; guides were linked only from the footer; Terms shows an "[Owner to fill]" marker; the guides have no first-hand material.
 
-**Fixed on the branch:** Home shows the newest paid products when none is featured. Empty goal pages leave the menus, Home and the sitemap and are `noindex`; they return by themselves when a product is published there. Guides is in the desktop and mobile menus.
+**Fixed and live:** Home shows the newest paid products when none is featured. Empty goal pages leave the menus, Home and the sitemap and are `noindex`; they return by themselves when a product is published there. Guides is in the desktop and mobile menus.
 
 **New guide:** `animated-gmail-profile-picture`, from the owner's own PDF, Reel, Reel caption and frames. The owner authorised publishing it on 2026-12-23. The full walkthrough is on the page; the PDF is optional.
 
@@ -61,16 +61,16 @@ The clipping and hook guides are already better, and these items would finish th
 
 ### Check on the public site before requesting review
 
-After the owner approves and the branch is merged:
+Checked signed out on the live site, 2026-12-23. Ticked = seen working.
 
-- [ ] Home shows real products and nowhere says "Nothing has been published yet".
-- [ ] The menu shows Explore, Work Smarter, Guides and Free resources, on a computer and on a phone.
-- [ ] `/sitemap.xml` has no empty goal page. `/category/create` has `noindex` while it is empty.
-- [ ] The approved guides open, show their pictures, and appear in the sitemap. Drafts return 404.
-- [ ] Terms has no "[Owner to fill]" text. Section 7 still shows "[Owner to fill] lawyer to add the limitation-of-liability wording". Claude must not write it: the lawyer's approved text is needed.
+- [x] Home shows real products and nowhere says "Nothing has been published yet".
+- [x] The menu shows Explore, Work Smarter, Guides and Free resources, on a computer and on a phone.
+- [x] `/sitemap.xml` has no empty goal page. `/category/create` has `noindex` while it is empty.
+- [x] The approved guides open, show their pictures, and appear in the sitemap. Drafts return 404.
+- [ ] Terms has no "[Owner to fill]" text. Section 7 still shows "[Owner to fill] lawyer to add the limitation-of-liability wording". Claude must not write it: the lawyer's approved text is needed. Also ask the lawyer about section 8, "We may improve a kit after you get it; updates appear in your library", if some products are sold as the current version only.
 - [ ] About says who the owner is and why they can teach this, in their own words.
-- [ ] `/ads.txt` still opens and the verification tag is still in the page source.
-- [ ] The improved clipping and hook guides are live.
+- [x] `/ads.txt` still opens and the verification tag is still in the page source.
+- [x] The improved clipping and hook guides are live.
 - [ ] Search Console shows the main pages as indexed, and the site has some real visitors.
 
 If the owner buys the domain, do that before requesting review: a new domain needs its own review.
@@ -145,13 +145,14 @@ Everything else follows automatically from `publishedGuides`:
 - **Links:** a "Guides" link appears in the footer (`lib/brand.ts`). `/guides` lists only approved guides on production.
 - **404s:** `proxy.ts` lets `/guides` and the approved slugs through on production.
 
-| Slug                            | Words | Note                                                                                                             |
-| ------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------- |
-| `tell-me-about-yourself`        | 1132  | Approved                                                                                                         |
-| `star-method-interview-answers` | 1143  | Approved                                                                                                         |
-| `one-page-resume-for-freshers`  | 990   | Approved                                                                                                         |
-| `follow-up-after-interview`     | 813   | Approved                                                                                                         |
-| `clip-gameplay-for-reels`       | 1036  | Approved                                                                                                         |
-| `write-a-reel-hook`             | 874   | Approved                                                                                                         |
-| `name-files-and-folders`        | 800   | Approved                                                                                                         |
-| `name-your-reel-links`          | 158   | Not recommended: thin, and it describes an admin "campaign column" and `?c=` short links that are not on `main`. |
+| Slug                             | Words | Note                                                                                                             |
+| -------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------- |
+| `tell-me-about-yourself`         | 1132  | Approved                                                                                                         |
+| `star-method-interview-answers`  | 1143  | Approved                                                                                                         |
+| `one-page-resume-for-freshers`   | 990   | Approved                                                                                                         |
+| `follow-up-after-interview`      | 813   | Approved                                                                                                         |
+| `clip-gameplay-for-reels`        | 1036  | Approved                                                                                                         |
+| `write-a-reel-hook`              | 874   | Approved                                                                                                         |
+| `name-files-and-folders`         | 800   | Approved                                                                                                         |
+| `animated-gmail-profile-picture` | 1700  | Approved 2026-12-23                                                                                              |
+| `name-your-reel-links`           | 158   | Not recommended: thin, and it describes an admin "campaign column" and `?c=` short links that are not on `main`. |
