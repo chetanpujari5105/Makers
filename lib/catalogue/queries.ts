@@ -145,6 +145,16 @@ export async function listPublishedSlugs() {
     .orderBy(asc(products.slug));
 }
 
+/** Goals with at least one published product. */
+export async function listPublishedGoalSlugs(): Promise<string[]> {
+  const rows = await getDb()
+    .selectDistinct({ slug: categories.slug })
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(isPublished);
+  return rows.map((row) => row.slug);
+}
+
 const requirementsSchema = z.array(requirementSchema);
 const gallerySchema = z.array(galleryImageSchema);
 

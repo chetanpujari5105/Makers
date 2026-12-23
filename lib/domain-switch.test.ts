@@ -10,6 +10,7 @@ vi.mock("@/lib/catalogue/catalogue", () => ({
     { slug: "real-kit", isSample: false, updatedAt: new Date("2026-11-18") },
     { slug: "sample-kit", isSample: true, updatedAt: new Date("2026-11-18") },
   ],
+  getShownGoals: async () => [{ slug: "work-smarter" }],
 }));
 vi.mock("@/db", () => ({
   getDb: () => ({ insert: () => ({ values: async () => undefined }) }),
@@ -38,5 +39,9 @@ describe("absolute URLs follow NEXT_PUBLIC_SITE_URL", () => {
     ];
     for (const url of urls) expect(new URL(url).origin).toBe(FAKE);
     expect(urls.some((url) => url.includes("sample-kit"))).toBe(false);
+    // Goal pages without products stay out of the sitemap.
+    expect(urls.filter((url) => url.includes("/category/"))).toEqual([
+      `${FAKE}/category/work-smarter`,
+    ]);
   });
 });

@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 
-import { goals } from "@/lib/brand";
+import type { Goal } from "@/lib/brand";
+import { cn } from "@/lib/utils";
 
 /* The four goals (PROJECT_SPEC §2.1) as a numbered index: the main way into the catalogue. */
-export function GoalList() {
+export function GoalList({ goals }: { goals: readonly Goal[] }) {
   return (
-    <ol className="grid sm:grid-cols-2 lg:grid-cols-4">
+    <ol
+      className={cn(
+        "grid sm:grid-cols-2",
+        goals.length === 3 && "lg:grid-cols-3",
+        goals.length > 3 && "lg:grid-cols-4",
+      )}
+    >
       {goals.map((goal, index) => (
         <li
           key={goal.slug}

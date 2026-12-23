@@ -1,5 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 
+import { goals, type Goal } from "@/lib/brand";
+
 import type { CatalogueFilterInput } from "./filters";
 import * as queries from "./queries";
 
@@ -36,6 +38,24 @@ export async function getRelated(product: { slug: string; goalSlug: string }) {
   cacheLife("minutes");
   cacheTag("catalogue");
   return queries.listRelated(product);
+}
+
+async function getPublishedGoalSlugs() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalogue");
+  return queries.listPublishedGoalSlugs();
+}
+
+/** Goals to link to. The header is on every page, so a database error shows all four instead of failing. */
+export async function getShownGoals(): Promise<readonly Goal[]> {
+  try {
+    const slugs = await getPublishedGoalSlugs();
+    return goals.filter((goal) => slugs.includes(goal.slug));
+  } catch (error) {
+    console.error("Goal menu check failed", error);
+    return goals;
+  }
 }
 
 export async function getPublishedSlugs() {

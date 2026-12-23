@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { HomeView } from "@/components/home/home-view";
 import { seedProducts } from "@/db/seed-data";
+import { goals } from "@/lib/brand";
 
 import { DraftNotice } from "../_components/draft-notice";
 import { sampleDetails, toSummary } from "../_data/sample-views";
@@ -26,6 +27,7 @@ export default function HomeDraftPage() {
       <HomeView
         featured={summaries.filter((p) => featuredSlugs.has(p.slug))}
         free={summaries.filter((p) => p.isFree)}
+        goals={goals}
       />
     </>
   );

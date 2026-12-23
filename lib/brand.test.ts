@@ -43,9 +43,19 @@ describe("brand configuration", () => {
     expect(hrefs).toContain("/contact#grievance");
   });
 
+  it("links Guides, and only the goals it is given, from the menus", () => {
+    const workSmarter = goals.filter((goal) => goal.slug === "work-smarter");
+    const hrefs = primaryNav(workSmarter).map((link) => link.href);
+    expect(hrefs.filter((href) => href.startsWith("/category/"))).toEqual([
+      "/category/work-smarter",
+    ]);
+    expect(hrefs).toContain("/guides");
+    expect(mobileSecondaryNav.map((link) => link.href)).toContain("/guides");
+  });
+
   it("uses only internal links in the navigation", () => {
     const hrefs = [
-      ...primaryNav,
+      ...primaryNav(goals),
       ...mobileSecondaryNav,
       libraryLink,
       ...footerNav.flatMap((group) => group.links),
