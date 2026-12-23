@@ -45,7 +45,11 @@ export function ProductPage({
 }) {
   const { content } = product;
   const reviews = product.reviews ?? [];
-  const ctaLabel = product.isFree ? "Download free" : "Get this";
+  const ctaLabel = product.comingSoon
+    ? "Coming soon"
+    : product.isFree
+      ? "Download free"
+      : "Get this";
   const preview =
     content.typeDetails.kind === "text_resource" ? content.typeDetails.samplePreview : null;
 
@@ -84,10 +88,12 @@ export function ProductPage({
               <li className="flex items-center gap-1.5">
                 <ChevronRightIcon aria-hidden="true" className="size-3.5" />
                 <Link
-                  href={`/category/${product.goalSlug}`}
+                  href={
+                    product.comingSoon ? "/explore#coming-soon" : `/category/${product.goalSlug}`
+                  }
                   className="text-muted-foreground hover:text-foreground"
                 >
-                  {product.categoryName}
+                  {product.comingSoon ? "Coming soon" : product.categoryName}
                 </Link>
               </li>
             </ol>
@@ -374,7 +380,7 @@ export function ProductPage({
               className="flex flex-col gap-5 border-t border-foreground bg-background p-6 sm:p-8"
             >
               <h2 id="final-cta-title" className="text-h3">
-                Ready to start?
+                {product.comingSoon ? "Coming soon" : "Ready to start?"}
               </h2>
               <BuyBlock product={product} ctaLabel={ctaLabel} noteId="buy-note-final" />
             </section>
@@ -408,7 +414,14 @@ function BuyBlock({
   id?: string;
   product: Pick<
     ProductDetail,
-    "slug" | "title" | "isFree" | "priceInr" | "productType" | "goalSlug" | "coverImage"
+    | "slug"
+    | "title"
+    | "isFree"
+    | "priceInr"
+    | "productType"
+    | "goalSlug"
+    | "coverImage"
+    | "comingSoon"
   >;
   ctaLabel: string;
   noteId?: string;
@@ -420,11 +433,13 @@ function BuyBlock({
         <ProductCta product={product} ctaLabel={ctaLabel} noteId={noteId} />
       </div>
       <p id={noteId} className="text-sm text-muted-foreground">
-        {product.isFree
-          ? "Free. Enter your email and download it right away."
-          : isCheckoutOpen()
-            ? `Secure payment by Razorpay${isTestCheckout() ? " (test mode — no real money)" : ""}. Your library link arrives by email.`
-            : "Opens soon — paid checkout is still being set up."}
+        {product.comingSoon
+          ? "Not on sale yet. This is the planned price."
+          : product.isFree
+            ? "Free. Enter your email and download it right away."
+            : isCheckoutOpen()
+              ? `Secure payment by Razorpay${isTestCheckout() ? " (test mode — no real money)" : ""}. Your library link arrives by email.`
+              : "Opens soon — paid checkout is still being set up."}
       </p>
     </div>
   );
@@ -438,12 +453,19 @@ function ProductCta({
 }: {
   product: Pick<
     ProductDetail,
-    "slug" | "title" | "isFree" | "priceInr" | "productType" | "goalSlug" | "coverImage"
+    | "slug"
+    | "title"
+    | "isFree"
+    | "priceInr"
+    | "productType"
+    | "goalSlug"
+    | "coverImage"
+    | "comingSoon"
   >;
   ctaLabel: string;
   noteId: string;
 }) {
-  if (product.isFree || (product.priceInr && isCheckoutOpen())) {
+  if (!product.comingSoon && (product.isFree || (product.priceInr && isCheckoutOpen()))) {
     return (
       <ClaimDialog
         slug={product.slug}

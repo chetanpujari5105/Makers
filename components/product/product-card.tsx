@@ -51,6 +51,7 @@ export function ProductCard({
             Sample content
           </Badge>
         ) : null}
+        {product.comingSoon ? <Badge className="self-start">Coming soon</Badge> : null}
         <div className="flex items-baseline justify-between gap-4">
           <Heading className="text-h3">
             <Link

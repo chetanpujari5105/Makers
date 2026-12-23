@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getGuide, visibleGuides } from "@/content/guides";
+import { getComingSoon } from "@/lib/catalogue/coming-soon";
 import { isPublishedSlug } from "@/lib/catalogue/queries";
 import { goalSlugSchema, productSlugSchema } from "@/lib/validators";
 
@@ -27,6 +28,7 @@ export async function proxy(request: NextRequest) {
 
 async function productExists(slug: string) {
   if (!productSlugSchema.safeParse(slug).success) return false;
+  if (getComingSoon(slug)) return true;
   try {
     return await isPublishedSlug(slug);
   } catch (error) {
