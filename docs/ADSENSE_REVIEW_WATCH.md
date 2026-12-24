@@ -67,7 +67,7 @@ Checked signed out on the live site, 2026-12-23. Ticked = seen working.
 - [x] The menu shows Explore, Work Smarter, Guides and Free resources, on a computer and on a phone.
 - [x] `/sitemap.xml` has no empty goal page. `/category/create` has `noindex` while it is empty.
 - [x] The approved guides open, show their pictures, and appear in the sitemap. Drafts return 404.
-- [ ] Terms has no "[Owner to fill]" text. Section 7 still shows "[Owner to fill] lawyer to add the limitation-of-liability wording". Claude must not write it: the lawyer's approved text is needed. Also ask the lawyer about section 8, "We may improve a kit after you get it; updates appear in your library", if some products are sold as the current version only.
+- [x] Terms has no "[Owner to fill]" text. The owner approved removing only the editorial note from section 7 on 2026-12-24; the rest is unchanged. There is still no limitation-of-liability clause: Claude must not write one, the lawyer's approved text is needed. Also ask the lawyer about section 8, "We may improve a kit after you get it; updates appear in your library", if some products are sold as the current version only.
 - [ ] About says who the owner is and why they can teach this, in their own words.
 - [x] `/ads.txt` still opens and the verification tag is still in the page source.
 - [x] The improved clipping and hook guides are live.
