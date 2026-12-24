@@ -69,8 +69,7 @@ export default function TermsPage() {
         <h2>7. Results and responsibility</h2>
         <p>
           Kits explain how to get a useful first result, but results depend on how you use them. We
-          don’t promise particular outcomes, earnings or time savings.{" "}
-          <OwnerField value={null} label="lawyer to add the limitation-of-liability wording" />
+          don’t promise particular outcomes, earnings or time savings.
         </p>
       </section>
       <section>
