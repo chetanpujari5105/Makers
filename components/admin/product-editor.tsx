@@ -140,6 +140,13 @@ export function ProductEditor({
           label="Preview video link (optional)"
           defaultValue={values.previewVideoUrl}
         />
+        <TextArea
+          name="videos"
+          label="Example videos (optional)"
+          hint="One per line: Title | YouTube link. Visitors see these on the product page."
+          defaultValue={values.videos}
+          rows={4}
+        />
       </Group>
 
       <Group title="Product page sections">

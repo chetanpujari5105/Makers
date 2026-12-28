@@ -17,6 +17,7 @@ import {
   licenseLabel,
   productTypeLabel,
 } from "@/lib/catalogue/labels";
+import { youtubeId } from "@/lib/catalogue/content-schema";
 import type { ProductDetail, ProductSummary } from "@/lib/catalogue/types";
 
 import { isCheckoutOpen, isTestCheckout } from "@/lib/payments/razorpay";
@@ -28,6 +29,7 @@ import { ProductGrid } from "./product-card";
 import { ProductCover } from "./product-cover";
 import { BulletList, Section } from "./product-section";
 import { StickyBuyBar } from "./sticky-buy-bar";
+import { YoutubeVideo } from "./youtube-video";
 import { TypeDetailsSection } from "./type-details";
 
 /*
@@ -53,7 +55,10 @@ export function ProductPage({
   const preview =
     content.typeDetails.kind === "text_resource" ? content.typeDetails.samplePreview : null;
 
+  const videos = content.videos ?? [];
+
   const toc = [
+    ...(videos.length > 0 ? [{ id: "videos", label: "Example videos" }] : []),
     { id: "benefit", label: "What this does for you" },
     { id: "audience", label: "Who it’s for" },
     { id: "included", label: "What you’ll get" },
@@ -184,6 +189,22 @@ export function ProductPage({
           </aside>
 
           <div className="flex max-w-[65ch] flex-col gap-16">
+            {videos.length > 0 ? (
+              <Section id="videos" title="Example videos">
+                {videos.map((video) => (
+                  <figure key={video.url} className="flex flex-col gap-3">
+                    <YoutubeVideo id={youtubeId(video.url)} title={video.title} />
+                    <figcaption className="text-base text-muted-foreground">
+                      {video.title}
+                    </figcaption>
+                  </figure>
+                ))}
+                <p className="text-sm text-muted-foreground">
+                  Videos play from YouTube. Nothing loads from YouTube until you press play.
+                </p>
+              </Section>
+            ) : null}
+
             <Section id="benefit" title="What this does for you">
               {content.benefit.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>

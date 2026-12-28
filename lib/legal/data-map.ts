@@ -46,6 +46,11 @@ export const processors: readonly Processor[] = [
     role: "Stores the product files. Holds no customer records; downloads use short-lived signed links.",
     region: "Set in the Backblaze account (owner to confirm)",
   },
+  {
+    name: "YouTube (Google)",
+    role: "Plays the example videos on some product pages. Nothing is sent to it until you press play; then it sees your IP address and browser details, and may store data in your browser.",
+    region: "Set by Google",
+  },
 ];
 
 export type DataItem = {
