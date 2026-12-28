@@ -257,6 +257,9 @@ function contentFromFields(form: FormData, productType: ProductTypeKey) {
     results: lines(text(form, "results")),
     problems: pairs(text(form, "problems"), ["problem", "fix"]),
     faq: pairs(text(form, "faq"), ["question", "answer"]),
+    ...(optionalText(text(form, "videos"))
+      ? { videos: pairs(text(form, "videos"), ["title", "url"]) }
+      : {}),
     ...(optionalText(text(form, "support")) ? { support: text(form, "support").trim() } : {}),
     typeDetails,
   };
@@ -411,6 +414,7 @@ export function productFormDefaults(p: StoredProduct): Record<string, string> {
     steps: asPairs(content.steps, ["title", "body"]),
     problems: asPairs(content.problems, ["problem", "fix"]),
     faq: asPairs(content.faq, ["question", "answer"]),
+    videos: asPairs(content.videos, ["title", "url"]),
     support: String(content.support ?? ""),
     advancedJson: JSON.stringify(content, null, 2),
   };

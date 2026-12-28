@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Stills for the example videos on product pages (components/product/youtube-video.tsx).
+  images: { remotePatterns: [new URL("https://i.ytimg.com/vi/**")] },
   turbopack: {
     rules: {
       "*.css": {

@@ -64,6 +64,14 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
+        <h2>Videos</h2>
+        <p>
+          Some product pages have example videos hosted on YouTube. Nothing loads from YouTube until
+          you press play. After that, YouTube (Google) handles your data under{" "}
+          <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.
+        </p>
+      </section>
+      <section>
         <h2>Visit counts</h2>
         <p>
           On our home, browse, free-kits and product pages, we use Vercel Web Analytics to count

@@ -88,6 +88,12 @@ const typeDetailsSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("bundle"), combinedOutcome: text }),
 ]);
 
+const youtubeLink =
+  /^https:\/\/(?:youtu\.be\/|www\.youtube\.com\/watch\?v=)([\w-]{11})(?:[?&#]\S*)?$/;
+
+/** The video's ID from a link that passed the schema below. */
+export const youtubeId = (url: string) => youtubeLink.exec(url)?.[1] ?? "";
+
 export const productContentSchema = z.object({
   benefit: list.min(1),
   audience: list.min(1),
@@ -100,6 +106,15 @@ export const productContentSchema = z.object({
   results: list.min(1),
   problems: z.array(z.object({ problem: text, fix: text })).default([]),
   faq: z.array(z.object({ question: text, answer: text })).default([]),
+  /** Example videos, hosted on YouTube. */
+  videos: z
+    .array(
+      z.object({
+        title: text,
+        url: z.string().regex(youtubeLink, "Use a YouTube link, like https://youtu.be/…"),
+      }),
+    )
+    .optional(),
   support: text.optional(),
   typeDetails: typeDetailsSchema,
 });

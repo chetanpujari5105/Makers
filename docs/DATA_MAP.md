@@ -22,14 +22,15 @@ The source of truth is `lib/legal/data-map.ts`. The privacy page (`/privacy`) re
 
 ## Processors
 
-| Service      | What it does with the data                                                                                                                    | Region                                          |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Vercel       | Hosts the website and runs its server code. Sees each visit's IP address and browser details in short-lived request logs.                     | Server code runs in Singapore (sin1)            |
-| Neon         | The database that stores the records listed below.                                                                                            | Singapore                                       |
-| Razorpay     | Takes payments. Card, UPI and bank details are entered on Razorpay's own form and never reach this store.                                     | India                                           |
-| Resend       | Sends the sign-in and purchase emails. Keeps a log of emails sent (address, subject, delivery status).                                        | Set in the Resend account (owner to confirm)    |
-| Upstash      | Counts recent attempts to stop abuse. Receives only a scrambled (salted hash) form of the IP address or email; entries expire within an hour. | Singapore                                       |
-| Backblaze B2 | Stores the product files. Holds no customer records; downloads use short-lived signed links.                                                  | Set in the Backblaze account (owner to confirm) |
+| Service          | What it does with the data                                                                                                                                                        | Region                                          |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Vercel           | Hosts the website and runs its server code. Sees each visit's IP address and browser details in short-lived request logs.                                                         | Server code runs in Singapore (sin1)            |
+| Neon             | The database that stores the records listed below.                                                                                                                                | Singapore                                       |
+| Razorpay         | Takes payments. Card, UPI and bank details are entered on Razorpay's own form and never reach this store.                                                                         | India                                           |
+| Resend           | Sends the sign-in and purchase emails. Keeps a log of emails sent (address, subject, delivery status).                                                                            | Set in the Resend account (owner to confirm)    |
+| Upstash          | Counts recent attempts to stop abuse. Receives only a scrambled (salted hash) form of the IP address or email; entries expire within an hour.                                     | Singapore                                       |
+| Backblaze B2     | Stores the product files. Holds no customer records; downloads use short-lived signed links.                                                                                      | Set in the Backblaze account (owner to confirm) |
+| YouTube (Google) | Plays the example videos on some product pages. Nothing is sent to it until you press play; then it sees your IP address and browser details, and may store data in your browser. | Set by Google                                   |
 
 ## What never reaches the store
 
